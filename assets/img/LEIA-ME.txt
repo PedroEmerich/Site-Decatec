@@ -1,0 +1,11 @@
+Coloque aqui as imagens reais do cliente com estes nomes.
+Enquanto não existirem, o site mostra ilustrações no lugar.
+
+logo.png                    logo oficial (fundo transparente)
+hero.jpg                    foto principal (vertical, ~1200x1280)
+empresa.jpg                 fábrica / equipe (vertical, ~1000x1200)
+centro-usinagem.jpg         dispositivo para centro de usinagem (4:3)
+torno-cnc.jpg               dispositivo para torno CNC (4:3)
+eletro-hidraulica.jpg       integração eletro-hidráulica (4:3)
+equipamentos-especiais.jpg  equipamento especial (4:3)
+allfixture.jpg              componentes Allfixture
