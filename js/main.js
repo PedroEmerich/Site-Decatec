@@ -38,7 +38,7 @@
   const links = $$('.menu a');
   const targets = links.map(a => $(a.getAttribute('href')));
   const para = $$('[data-parallax]');
-  const tl = $('.timeline');
+  const tl = $('.vline');
   let ticking = false;
 
   const onScroll = () => {
@@ -76,6 +76,23 @@
     media.addEventListener('pointerleave', () => { frame.style.transform = ''; });
     frame.style.transition = 'transform .6s cubic-bezier(.22,1,.36,1)';
   }
+
+  /* Slides do hero */
+  const slides = $$('.slide'), dots = $$('.dots button'), label = $('.slides__label');
+  const names = ['Centros verticais', 'Centros horizontais', 'Integração eletro-hidráulica'];
+  let si = 0, timer;
+  const DUR = 5000;
+  document.documentElement.style.setProperty('--slide', DUR + 'ms');
+  const go = i => {
+    si = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('is-on', k === si));
+    dots.forEach((d, k) => { d.classList.remove('is-on'); if (k === si) { void d.offsetWidth; d.classList.add('is-on'); } });
+    label.textContent = names[si];
+    clearTimeout(timer);
+    if (!reduce) timer = setTimeout(() => go(si + 1), DUR);
+  };
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  go(0);
 
   /* Menu mobile */
   const burger = $('.burger');
