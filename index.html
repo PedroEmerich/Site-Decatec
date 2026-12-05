@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Decatec — Dispositivos de Fixação e Automação para Usinagem</title>
+  <meta name="description" content="Decatec: dispositivos de fixação hidráulicos para centros de usinagem e tornos CNC, integração eletro-hidráulica e equipamentos especiais. Pinhais, Paraná, desde 2008." />
+  <meta name="theme-color" content="#05080d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Cursor -->
+  <div class="cursor" aria-hidden="true"><div class="cursor__dot"></div><div class="cursor__ring"><span class="cursor__label"></span></div></div>
+
+  <!-- Barra de progresso -->
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <!-- Preloader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__mark">
+      <svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="6" /><path d="M20 20h14a12 12 0 0 1 0 24H20z" /></svg>
+    </div>
+    <div class="loader__bar"><span></span></div>
+  </div>
+
+  <!-- Navegação -->
+  <header class="nav" id="nav">
+    <a href="#topo" class="nav__logo" data-cursor="Início">
+      <span class="logo-mark"><svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="8" /><path d="M20 20h14a12 12 0 0 1 0 24H20z" /></svg></span>
+      <span class="logo-text">DECATEC</span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="#solucoes">Soluções</a>
+      <a href="#processo">Processo</a>
+      <a href="#empresa">Empresa</a>
+      <a href="#segmentos">Segmentos</a>
+      <a href="#allfixture">Allfixture</a>
+    </nav>
+    <a href="#contato" class="btn btn--glass btn--sm magnetic" data-cursor="Fale">Solicitar projeto</a>
+    <button class="nav__burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <div class="mobile-menu" aria-hidden="true">
+    <a href="#solucoes">Soluções</a>
+    <a href="#processo">Processo</a>
+    <a href="#empresa">Empresa</a>
+    <a href="#segmentos">Segmentos</a>
+    <a href="#allfixture">Allfixture</a>
+    <a href="#contato">Contato</a>
+  </div>
+
+  <main id="topo">
+    <!-- HERO -->
+    <section class="hero">
+      <canvas class="hero__canvas" aria-hidden="true"></canvas>
+      <div class="hero__glow hero__glow--a" aria-hidden="true"></div>
+      <div class="hero__glow hero__glow--b" aria-hidden="true"></div>
+
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <span class="eyebrow reveal"><i class="pulse"></i> Engenharia de fixação desde 2008</span>
+          <h1 class="hero__title">
+            <span class="line"><span>Precisão que</span></span>
+            <span class="line"><span>fixa o <em class="grad">futuro</em></span></span>
+            <span class="line"><span>da usinagem.</span></span>
+          </h1>
+          <p class="hero__lead reveal">Dispositivos de fixação hidráulicos para centros de usinagem e tornos CNC, integração eletro-hidráulica e equipamentos especiais — projetados e fabricados em Pinhais, Paraná.</p>
+          <div class="hero__cta reveal">
+            <a href="#contato" class="btn btn--primary magnetic" data-cursor="Vamos">
+              <span>Solicitar orçamento</span>
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a href="#solucoes" class="btn btn--ghost magnetic" data-cursor="Ver">Conhecer soluções</a>
+          </div>
+          <ul class="hero__meta reveal">
+            <li><strong data-count="350" data-suffix="+">0</strong><span>clientes atendidos</span></li>
+            <li><strong data-count="2008">0</strong><span>ano de fundação</span></li>
+            <li><strong>PR</strong><span>fábrica em Pinhais</span></li>
+          </ul>
+        </div>
+
+        <!-- Fixture 3D em camadas -->
+        <div class="hero__visual" aria-hidden="true">
+          <div class="stage" id="stage">
+            <div class="stack">
+              <div class="layer layer--base">
+                <div class="grid-lines"></div>
+                <span class="bolt b1"></span><span class="bolt b2"></span><span class="bolt b3"></span><span class="bolt b4"></span>
+              </div>
+              <div class="layer layer--plate">
+                <span class="port p1"></span><span class="port p2"></span><span class="port p3"></span>
+                <span class="tag">Placa hidráulica · 250 bar</span>
+              </div>
+              <div class="layer layer--clamps">
+                <span class="clamp c1"></span><span class="clamp c2"></span><span class="clamp c3"></span><span class="clamp c4"></span>
+              </div>
+              <div class="layer layer--part">
+                <div class="part"><span></span></div>
+                <span class="tag tag--accent">Peça · ± 0,01 mm</span>
+              </div>
+            </div>
+          </div>
+          <div class="float-card float-card--a glass">
+            <span class="fc__label">Repetibilidade</span>
+            <span class="fc__value">± 0,01<small>mm</small></span>
+            <span class="fc__bar"><i></i></span>
+          </div>
+          <div class="float-card float-card--b glass">
+            <span class="fc__icon"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M2 12h6M16 12h6" /></svg></span>
+            <div><span class="fc__label">Setup</span><span class="fc__value fc__value--sm">Troca rápida</span></div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#marquee" class="scroll-hint" data-cursor="Rolar"><span>Role</span><i></i></a>
+    </section>
+
+    <!-- MARQUEE -->
+    <section class="marquee" id="marquee" aria-label="Segmentos atendidos">
+      <div class="marquee__track">
+        <span>Automotivo</span><b>✦</b><span>Motocicletas</span><b>✦</b><span>Agronegócio</span><b>✦</b><span>Linha Branca</span><b>✦</b><span>Centros de Usinagem</span><b>✦</b><span>Tornos CNC</span><b>✦</b>
+        <span>Automotivo</span><b>✦</b><span>Motocicletas</span><b>✦</b><span>Agronegócio</span><b>✦</b><span>Linha Branca</span><b>✦</b><span>Centros de Usinagem</span><b>✦</b><span>Tornos CNC</span><b>✦</b>
+      </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="manifesto container">
+      <p class="manifesto__text split-words">Cada segundo de setup é produção perdida. Por isso projetamos dispositivos que fixam com força, repetem com precisão e liberam sua máquina para fazer o que ela faz de melhor: <em>produzir.</em></p>
+    </section>
+
+    <!-- SOLUÇÕES -->
+    <section class="section" id="solucoes">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow reveal">01 — Soluções</span>
+          <h2 class="section__title reveal">Do projeto ao start-up,<br /> uma solução completa de fixação.</h2>
+        </div>
+
+        <div class="cards">
+          <article class="card tilt reveal" data-cursor="Explorar">
+            <div class="card__spot"></div>
+            <div class="card__icon">
+              <svg viewBox="0 0 48 48"><rect x="6" y="28" width="36" height="10" rx="2" /><rect x="14" y="16" width="20" height="12" rx="2" /><path d="M10 28v-6h6M38 28v-6h-6" /><circle cx="24" cy="10" r="3" /></svg>
+            </div>
+            <span class="card__num">01</span>
+            <h3>Dispositivos para Centros de Usinagem</h3>
+            <p>Dispositivos hidráulicos e mecânicos para centros verticais e horizontais, com múltiplas peças por ciclo e fixação estável para cortes pesados.</p>
+            <ul class="chips"><li>Hidráulico</li><li>Multi-peças</li><li>4º e 5º eixo</li></ul>
+          </article>
+
+          <article class="card tilt reveal" data-cursor="Explorar">
+            <div class="card__spot"></div>
+            <div class="card__icon">
+              <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" /><circle cx="24" cy="24" r="6" /><path d="M24 8v8M24 32v8M8 24h8M32 24h8" /></svg>
+            </div>
+            <span class="card__num">02</span>
+            <h3>Dispositivos para Tornos CNC</h3>
+            <p>Castanhas especiais, placas e dispositivos de fixação sob medida para torneamento com centralização precisa e balanceamento.</p>
+            <ul class="chips"><li>Castanhas</li><li>Placas</li><li>Sob medida</li></ul>
+          </article>
+
+          <article class="card tilt reveal" data-cursor="Explorar">
+            <div class="card__spot"></div>
+            <div class="card__icon">
+              <svg viewBox="0 0 48 48"><path d="M8 24h10l4-8 4 16 4-8h10" /><rect x="4" y="8" width="40" height="32" rx="4" /></svg>
+            </div>
+            <span class="card__num">03</span>
+            <h3>Integração Eletro-hidráulica</h3>
+            <p>Sistemas de integração eletro-hidráulica para equipamentos CNC: unidades, distribuidores rotativos, sensores e comando conectados à máquina.</p>
+            <ul class="chips"><li>Unidades</li><li>Sensoriamento</li><li>Comando</li></ul>
+          </article>
+
+          <article class="card tilt reveal" data-cursor="Explorar">
+            <div class="card__spot"></div>
+            <div class="card__icon">
+              <svg viewBox="0 0 48 48"><path d="M24 4l16 8v12c0 10-7 17-16 20C15 41 8 34 8 24V12z" /><path d="M17 24l5 5 9-10" /></svg>
+            </div>
+            <span class="card__num">04</span>
+            <h3>Equipamentos Especiais</h3>
+            <p>Bancadas de teste de estanqueidade e equipamentos de inspeção de montagem para garantir qualidade na linha de produção.</p>
+            <ul class="chips"><li>Estanqueidade</li><li>Inspeção</li><li>Montagem</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESSO (scroll horizontal) -->
+    <section class="process" id="processo">
+      <div class="process__sticky">
+        <div class="container process__head">
+          <span class="eyebrow">02 — Processo</span>
+          <h2 class="section__title">Engenharia que acompanha<br />cada etapa.</h2>
+        </div>
+        <div class="process__track">
+          <div class="step glass">
+            <span class="step__n">01</span>
+            <h3>Diagnóstico</h3>
+            <p>Análise da peça, da máquina e do ciclo atual para definir a melhor estratégia de fixação.</p>
+            <div class="step__line"></div>
+          </div>
+          <div class="step glass">
+            <span class="step__n">02</span>
+            <h3>Projeto 3D</h3>
+            <p>Modelagem, simulação de interferências e validação do conceito junto à sua engenharia.</p>
+            <div class="step__line"></div>
+          </div>
+          <div class="step glass">
+            <span class="step__n">03</span>
+            <h3>Usinagem</h3>
+            <p>Fabricação em parque próprio, com controle dimensional em cada componente.</p>
+            <div class="step__line"></div>
+          </div>
+          <div class="step glass">
+            <span class="step__n">04</span>
+            <h3>Montagem &amp; Try-out</h3>
+            <p>Montagem, teste hidráulico e validação com peças reais antes da entrega.</p>
+            <div class="step__line"></div>
+          </div>
+          <div class="step glass">
+            <span class="step__n">05</span>
+            <h3>Start-up &amp; Suporte</h3>
+            <p>Instalação na máquina do cliente e suporte técnico próximo depois da entrega.</p>
+            <div class="step__line"></div>
+          </div>
+        </div>
+        <div class="container process__bar"><span><i></i></span></div>
+      </div>
+    </section>
+
+    <!-- EMPRESA -->
+    <section class="section about" id="empresa">
+      <div class="container about__grid">
+        <div class="about__visual reveal">
+          <div class="depth" id="depth">
+            <div class="depth__layer d1"></div>
+            <div class="depth__layer d2"><span>2008</span></div>
+            <div class="depth__layer d3 glass">
+              <span class="eyebrow">Pinhais · PR</span>
+              <p>Fábrica própria de usinagem no Sul do Brasil.</p>
+            </div>
+          </div>
+        </div>
+        <div class="about__copy">
+          <span class="eyebrow reveal">03 — Empresa</span>
+          <h2 class="section__title reveal">Uma indústria feita<br />por quem vive o chão de fábrica.</h2>
+          <p class="reveal">Fundada em 2008, a Decatec nasceu para resolver um problema real da indústria: fixar peças com rapidez, robustez e repetibilidade. Hoje desenvolvemos dispositivos de fixação, sistemas eletro-hidráulicos e equipamentos especiais para mais de 350 clientes.</p>
+          <p class="reveal">Projetamos e fabricamos em nossa unidade de usinagem em Pinhais, no Paraná, com controle completo do processo — da primeira conversa ao start-up na sua máquina.</p>
+          <div class="stats">
+            <div class="stat glass reveal"><strong data-count="350" data-suffix="+">0</strong><span>Clientes</span></div>
+            <div class="stat glass reveal"><strong data-count="18" data-suffix="+">0</strong><span>Anos de mercado</span></div>
+            <div class="stat glass reveal"><strong data-count="4">0</strong><span>Linhas de solução</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEGMENTOS -->
+    <section class="section" id="segmentos">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <span class="eyebrow reveal">04 — Segmentos</span>
+          <h2 class="section__title reveal">Presente onde a produção<br />não pode parar.</h2>
+        </div>
+        <div class="segments">
+          <div class="segment glass reveal" data-cursor="Automotivo">
+            <span class="segment__n">A</span>
+            <h3>Automotivo</h3>
+            <p>Blocos, cabeçotes, carcaças e componentes de transmissão.</p>
+          </div>
+          <div class="segment glass reveal" data-cursor="Motos">
+            <span class="segment__n">M</span>
+            <h3>Motocicletas</h3>
+            <p>Peças de motor e chassi com alto volume e ciclos curtos.</p>
+          </div>
+          <div class="segment glass reveal" data-cursor="Agro">
+            <span class="segment__n">AG</span>
+            <h3>Agronegócio</h3>
+            <p>Componentes robustos para máquinas e implementos agrícolas.</p>
+          </div>
+          <div class="segment glass reveal" data-cursor="Linha branca">
+            <span class="segment__n">LB</span>
+            <h3>Linha Branca</h3>
+            <p>Precisão e repetibilidade para produção seriada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALLFIXTURE -->
+    <section class="section allfix" id="allfixture">
+      <div class="container">
+        <div class="allfix__panel glass reveal">
+          <div class="allfix__copy">
+            <span class="eyebrow">05 — Marca Decatec</span>
+            <h2 class="section__title">Allfixture<sup>®</sup></h2>
+            <p>Componentes padronizados para montar dispositivos robustos e eficientes, com prazo de entrega curto. A experiência da Decatec em fixação hidráulica, disponível em módulos.</p>
+            <a href="#contato" class="btn btn--primary magnetic" data-cursor="Fale"><span>Consultar componentes</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+          </div>
+          <div class="allfix__orbit" aria-hidden="true">
+            <div class="orbit o1"><i></i></div>
+            <div class="orbit o2"><i></i></div>
+            <div class="orbit o3"><i></i></div>
+            <div class="core">AF</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="section contact" id="contato">
+      <div class="container contact__grid">
+        <div class="contact__copy">
+          <span class="eyebrow reveal">06 — Contato</span>
+          <h2 class="section__title reveal">Vamos fixar o<br /><em class="grad">próximo projeto?</em></h2>
+          <p class="reveal">Conte sobre sua peça, sua máquina e seu volume. Nossa engenharia retorna com uma proposta técnica.</p>
+          <ul class="contact__list reveal">
+            <!-- TODO: confirmar dados reais com o cliente -->
+            <li><span>Telefone</span><a href="tel:+550000000000">(41) 0000-0000</a></li>
+            <li><span>E-mail</span><a href="mailto:contato@decatec.ind.br">contato@decatec.ind.br</a></li>
+            <li><span>Endereço</span><p>Pinhais · Paraná · Brasil</p></li>
+          </ul>
+        </div>
+        <form class="form glass reveal" onsubmit="event.preventDefault(); this.classList.add('is-sent');">
+          <div class="field"><input id="f-nome" required placeholder=" " /><label for="f-nome">Nome</label></div>
+          <div class="field"><input id="f-emp" placeholder=" " /><label for="f-emp">Empresa</label></div>
+          <div class="field"><input id="f-mail" type="email" required placeholder=" " /><label for="f-mail">E-mail</label></div>
+          <div class="field field--full">
+            <select id="f-int" required>
+              <option value="" disabled selected hidden></option>
+              <option>Dispositivo para centro de usinagem</option>
+              <option>Dispositivo para torno CNC</option>
+              <option>Integração eletro-hidráulica</option>
+              <option>Equipamento especial</option>
+              <option>Componentes Allfixture</option>
+            </select>
+            <label for="f-int">Interesse</label>
+          </div>
+          <div class="field field--full"><textarea id="f-msg" rows="4" placeholder=" "></textarea><label for="f-msg">Conte sobre o projeto</label></div>
+          <button class="btn btn--primary btn--full magnetic" data-cursor="Enviar"><span>Enviar solicitação</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <div class="form__ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg><p>Recebemos sua solicitação. Em breve nossa engenharia entra em contato.</p></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__top">
+      <a href="#topo" class="footer__big" data-cursor="Topo">DECATEC</a>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> Decatec · Dispositivos de Usinagem e Automação Industrial</span>
+      <span>Pinhais · Paraná · Brasil</span>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
