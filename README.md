@@ -7,9 +7,9 @@ Site estático (HTML + CSS + JS puro, sem build). Abrir `index.html` no navegado
 - `assets/img/` — fotos e logo do cliente (ver `LEIA-ME.txt`)
 
 ## Pendências com o cliente
-- Telefone, e-mail, endereço completo e redes sociais (hoje são placeholders, ver `TODO` no `index.html`)
-- Logo oficial e fotos reais em `assets/img/`
-- Conferir os tons exatos de azul e dourado do site antigo
-- Número do WhatsApp
-- Confirmar textos das etapas do processo e dos segmentos
+- Logo oficial em `assets/img/logo.png` (hoje: logo em texto com serifa, igual à fachada)
+- Fotos de equipamentos especiais, torno CNC e peças de reposição
+- Link do PDF "Apresentação comercial"
+- Confirmar o telefone fixo: o site antigo mostra 3668-6461, mas o link usa 3668-8481
+- Notícia da IMTS 2026 (evento de setembro): atualizar ou trocar
 - Ligar o formulário a um serviço de envio
