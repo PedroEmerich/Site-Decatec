@@ -397,3 +397,148 @@ h1, h2, h3, h4 { font-family: var(--head); color: var(--blue); letter-spacing: -
   .logo__fallback small { font-size: 7px; }
   .chip--a { display: none; }
 }
+
+/* ---------- Mercados ---------- */
+.markets { background: #fff; }
+.mk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; }
+.mk { position: relative; grid-column: span 2; min-height: 380px; border-radius: 18px; overflow: hidden; isolation: isolate; box-shadow: var(--shadow); background: var(--blue); display: flex; align-items: flex-end; }
+.mk:nth-child(-n+2) { grid-column: span 3; min-height: 420px; }
+.mk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s var(--ease); }
+.mk::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,33,71,.05) 20%, rgba(10,33,71,.55) 55%, rgba(10,33,71,.95)); transition: background .5s; }
+.mk::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-2)); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+.mk:hover img { transform: scale(1.07); }
+.mk:hover::after { transform: scaleX(1); }
+.mk__body { padding: 28px; color: #fff; }
+.mk__n { display: inline-block; font: 800 13px/1 var(--head); color: var(--gold-2); letter-spacing: .1em; margin-bottom: 10px; }
+.mk h3 { color: #fff; font-size: 22px; margin-bottom: 8px; }
+.mk p { font-size: 14.5px; color: #d5deeb; line-height: 1.55; }
+.logo--light .logo__img { filter: brightness(0) invert(1); }
+
+/* ==========================================================
+   Responsivo final (fica no fim para vencer as regras acima)
+   ========================================================== */
+@media (max-width: 1100px) {
+  .steps__grid { grid-template-columns: 1fr; gap: 50px; }
+  .steps__media { max-width: 520px; }
+  .mk-grid { grid-template-columns: repeat(2, 1fr); }
+  .mk, .mk:nth-child(-n+2) { grid-column: auto; min-height: 340px; }
+  .mk:last-child { grid-column: 1 / -1; }
+  .news__in { flex-wrap: wrap; row-gap: 8px; }
+}
+
+@media (max-width: 720px) {
+  body { font-size: 15.5px; }
+  .container { width: calc(100% - 40px); }
+  .section { padding: 72px 0; }
+  .head { margin-bottom: 36px; }
+  .head h2, .about__copy h2, .contact__info h2 { font-size: 28px; }
+  .head p { font-size: 15.5px; }
+  .kicker { font-size: 11px; letter-spacing: .12em; gap: 8px; }
+  .kicker::before, .head .kicker::after { width: 18px; flex: none; }
+
+  /* topo */
+  .topbar__in { height: 38px; }
+  .header__in, .header.is-scrolled .header__in { height: 66px; }
+  .logo__img, .header.is-scrolled .logo__img { height: 38px; }
+  .logo__fallback { font-size: 24px; }
+  .logo__fallback small { font-size: 6.8px; letter-spacing: .06em; }
+  .burger { width: 42px; height: 42px; }
+  .burger span { left: 11px; right: 11px; }
+  .burger span:nth-child(1) { top: 13px; } .burger span:nth-child(2) { top: 20px; } .burger span:nth-child(3) { top: 27px; }
+  .menu-open .burger span:nth-child(1), .menu-open .burger span:nth-child(3) { top: 20px; }
+  .menu { width: 100vw; padding: 100px 28px 28px; }
+  .menu a { font-size: 20px; padding: 18px 0; }
+
+  /* hero */
+  .hero { padding: 36px 0 56px; }
+  .hero__grid { gap: 36px; }
+  .hero .kicker { display: none; }
+  .hero h1 { font-size: 33px; margin: 0 0 16px; }
+  .hero__copy > p { font-size: 16px; }
+  .hero__btns { margin: 26px 0 22px; gap: 10px; }
+  .hero__btns .btn { flex: 1 1 100%; }
+  .hero__trust { gap: 10px 18px; }
+  .hero__trust li { font-size: 13px; }
+  .frame { aspect-ratio: 4 / 3; border-width: 5px; border-radius: 16px; }
+  .slides__caption { left: 16px; right: 16px; bottom: 16px; }
+  .slides__label { font-size: 11px; }
+  .dots button { width: 22px; }
+  .chip--b { display: none; }
+
+  /* notícia */
+  .news__in { padding: 18px 0; gap: 8px; }
+  .news__txt strong { font-size: 15px; }
+  .news__txt span, .news__meta { font-size: 13.5px; }
+
+  /* carrosséis de arrastar: serviços e mercados */
+  .sol-grid, .mk-grid {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 84%;
+    gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin: 0 -20px; padding: 6px 20px 18px; scroll-padding: 0 20px; scrollbar-width: none;
+  }
+  .sol-grid::-webkit-scrollbar, .mk-grid::-webkit-scrollbar { display: none; }
+  .sol, .mk { scroll-snap-align: start; }
+  .sol[data-anim], .mk[data-anim] { opacity: 1; transform: none; }
+  .sol:hover, .sol[data-anim].in:hover { transform: none; }
+  .sol__img { aspect-ratio: 16 / 10; }
+  .sol__body { padding: 20px 20px 22px; }
+  .sol h3 { font-size: 17px; }
+  .sol p { font-size: 14px; margin-bottom: 14px; }
+  .mk, .mk:nth-child(-n+2), .mk:last-child { grid-column: auto; min-height: 400px; }
+  .mk__body { padding: 22px; }
+  .mk h3 { font-size: 20px; }
+  .swipe { display: flex; }
+
+  /* empresa */
+  .about__grid { gap: 40px; }
+  .about__media { padding: 0 16px 16px 0; }
+  .about__img { aspect-ratio: 4 / 4.2; }
+  .about__badge { left: 12px; bottom: 32px; padding: 14px 18px; gap: 12px; }
+  .about__badge strong { font-size: 30px; }
+  .checks { gap: 12px; margin: 22px 0 28px; }
+  .about__copy .btn { width: 100%; }
+
+  /* números */
+  .num { padding: 30px 12px; }
+  .num strong { font-size: 32px; }
+  .num span { font-size: 11px; }
+
+  /* processo */
+  .steps__grid { gap: 36px; }
+  .steps__media { border-width: 5px; border-radius: 16px; }
+  .steps__media img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; }
+  .vline { gap: 20px; }
+  .vline li { gap: 16px; }
+  .vline span { width: 44px; height: 44px; font-size: 13px; }
+  .vline::before, .vline::after { left: 21px; }
+  .vline h3 { font-size: 17px; margin-top: 2px; }
+  .vline p { font-size: 14.5px; }
+
+  /* cta e contato */
+  .cta__in { padding: 48px 0; gap: 22px; }
+  .cta .btn { width: 100%; }
+  .contact__grid { gap: 40px; }
+  .cinfo { margin-top: 24px; gap: 12px; }
+  .cinfo li { padding: 14px 16px; }
+  .cinfo__ico { width: 42px; height: 42px; }
+  .cinfo a, .cinfo span { font-size: 15px; word-break: break-word; }
+  .form { padding: 24px 20px; gap: 14px; }
+  .form h3 { font-size: 20px; }
+  .f input, .f select, .f textarea { font-size: 16px; } /* evita zoom no iPhone */
+
+  /* rodapé */
+  .footer { padding-top: 56px; }
+  .footer__grid { grid-template-columns: 1fr 1fr; gap: 34px 20px; padding-bottom: 36px; }
+  .footer__grid > div:first-child, .footer__grid > div:last-child { grid-column: 1 / -1; }
+  .footer__grid > div > a:not(.logo), .footer__grid > div > span { font-size: 14px; }
+  .footer__bottom { font-size: 12px; gap: 12px; }
+
+  .whats { width: 52px; height: 52px; right: 14px; bottom: 14px; }
+  .whats svg { width: 26px; height: 26px; }
+}
+
+/* indicador "arraste" dos carrosséis */
+.swipe { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font: 600 12px/1 var(--head); color: var(--muted); letter-spacing: .04em; }
+.swipe svg { width: 18px; height: 18px; fill: none; stroke: var(--gold-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateX(6px); } }
+@media (max-width: 720px) { .swipe { display: flex; } }

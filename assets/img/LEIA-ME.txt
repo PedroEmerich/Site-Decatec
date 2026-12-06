@@ -1,7 +1,12 @@
-Fotos do cliente já usadas: hero-1/2/3.jpg, empresa.jpg, projeto-3d.jpg
+Fotos do cliente já no site: hero-1/2/3.jpg, empresa.jpg, projeto-3d.jpg
 
-Faltam (enquanto não existirem, o site mostra ilustração no lugar):
-logo.png                    logo oficial (fundo transparente)
-equipamentos-especiais.jpg  equipamento especial (4:3)
-torno-cnc.jpg               dispositivo para torno CNC (4:3)
-pecas-reposicao.jpg         peças de reposição (4:3)
+Logo e fotos dos serviços vêm agora direto do site antigo (decatec.ind.br).
+Para não depender dele, salve aqui com estes nomes que o site usa primeiro:
+logo.png
+
+Mercados (sem foto própria ainda; hoje usam fotos parecidas):
+mercado-auto-leve.jpg
+mercado-auto-pesada.jpg
+mercado-linha-branca.jpg
+mercado-automacao.jpg
+mercado-agricola.jpg

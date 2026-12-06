@@ -36,7 +36,7 @@
     <div class="container header__in">
       <a href="#inicio" class="logo" aria-label="Decatec — início">
         <!-- Para usar a logo oficial, salve como assets/img/logo.png -->
-        <img src="assets/img/logo.png" alt="Decatec" class="logo__img" onerror="this.remove()" />
+        <img src="assets/img/logo.png" alt="Decatec" class="logo__img" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://decatec.ind.br/wp-content/uploads/2021/04/cropped-Grupo-de-mascara-1.png'}else{this.remove()}" />
         <span class="logo__fallback">Decatec<small>Dispositivos de Usinagem &amp; Equipamentos Especiais</small></span>
       </a>
       <nav class="menu" aria-label="Principal">
@@ -120,7 +120,7 @@
         </div>
         <div class="sol-grid">
           <article class="sol" data-anim>
-            <div class="sol__img"><img src="assets/img/hero-1.jpg" alt="" loading="lazy" /><span class="sol__n">01</span></div>
+            <div class="sol__img"><img src="https://decatec.ind.br/wp-content/uploads/2021/04/IMAGEM-1-2.jpeg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/hero-1.jpg'" /><span class="sol__n">01</span></div>
             <div class="sol__body">
               <h3>Dispositivo de Usinagem para Centros Verticais</h3>
               <p>Dispositivos hidráulicos de alta performance para seu centro vertical. Baixo tempo de troca com alta repetibilidade.</p>
@@ -128,7 +128,7 @@
             </div>
           </article>
           <article class="sol" data-anim>
-            <div class="sol__img"><img src="assets/img/hero-3.jpg" alt="" loading="lazy" /><span class="sol__n">02</span></div>
+            <div class="sol__img"><img src="https://decatec.ind.br/wp-content/uploads/2021/04/SERVICO-2-A-768x1024.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/hero-3.jpg'" /><span class="sol__n">02</span></div>
             <div class="sol__body">
               <h3>Dispositivo de Usinagem para Centros Horizontais</h3>
               <p>Dispositivos hidráulicos de alta robustez, grandes remoções de material com elevados índices de capabilidade.</p>
@@ -136,7 +136,7 @@
             </div>
           </article>
           <article class="sol" data-anim>
-            <div class="sol__img"><img src="assets/img/hero-2.jpg" alt="" loading="lazy" /><span class="sol__n">03</span></div>
+            <div class="sol__img"><img src="https://decatec.ind.br/wp-content/uploads/2021/04/SERVICO-3-A.jpeg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/hero-2.jpg'" /><span class="sol__n">03</span></div>
             <div class="sol__body">
               <h3>Integração Eletro-Hidráulica</h3>
               <p>Sistemas de integração eletro-hidráulica para exercer controle full-time das fixações, sempre integrado ao CNC do equipamento.</p>
@@ -144,7 +144,7 @@
             </div>
           </article>
           <article class="sol" data-anim>
-            <div class="sol__img"><img src="assets/img/equipamentos-especiais.jpg" alt="" loading="lazy" onerror="this.remove()" /><div class="ph ph--4" aria-hidden="true"></div><span class="sol__n">04</span></div>
+            <div class="sol__img"><img src="https://decatec.ind.br/wp-content/uploads/2021/04/SERVICO-4-A-768x1024.jpg" alt="" loading="lazy" onerror="this.remove()" /><div class="ph ph--4" aria-hidden="true"></div><span class="sol__n">04</span></div>
             <div class="sol__body">
               <h3>Equipamentos Especiais</h3>
               <p>Equipamentos para testes de estanqueidade, montagem de componentes entre outros, que agregam valor aos seus produtos usinados.</p>
@@ -152,7 +152,7 @@
             </div>
           </article>
           <article class="sol" data-anim>
-            <div class="sol__img"><img src="assets/img/torno-cnc.jpg" alt="" loading="lazy" onerror="this.remove()" /><div class="ph ph--2" aria-hidden="true"></div><span class="sol__n">05</span></div>
+            <div class="sol__img"><img src="https://decatec.ind.br/wp-content/uploads/2021/04/SERVICO-5-A.jpeg" alt="" loading="lazy" onerror="this.remove()" /><div class="ph ph--2" aria-hidden="true"></div><span class="sol__n">05</span></div>
             <div class="sol__body">
               <h3>Dispositivos para Tornos CNC</h3>
               <p>Dispositivos de fixação aplicados em tornos CNC, com grande robustez, qualidade e estabilidade.</p>
@@ -160,7 +160,7 @@
             </div>
           </article>
           <article class="sol" data-anim>
-            <div class="sol__img"><img src="assets/img/pecas-reposicao.jpg" alt="" loading="lazy" onerror="this.remove()" /><div class="ph ph--5" aria-hidden="true"></div><span class="sol__n">06</span></div>
+            <div class="sol__img"><img src="https://decatec.ind.br/wp-content/uploads/2021/04/SERVICO-6-A-766x1024.jpeg" alt="" loading="lazy" onerror="this.remove()" /><div class="ph ph--5" aria-hidden="true"></div><span class="sol__n">06</span></div>
             <div class="sol__body">
               <h3>Peças de Reposição</h3>
               <p>Peças de reposição com velocidade para garantir um baixo índice de equipamento parado.</p>
@@ -168,6 +168,7 @@
             </div>
           </article>
         </div>
+        <div class="swipe" aria-hidden="true">Arraste para ver mais <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
       </div>
     </section>
 
@@ -200,7 +201,7 @@
         <div class="num" data-anim><strong data-count="2008">2008</strong><span>Ano de fundação</span></div>
         <div class="num" data-anim><strong data-count="350" data-suffix="+">0</strong><span>Clientes atendidos</span></div>
         <div class="num" data-anim><strong data-count="6">0</strong><span>Linhas de serviço</span></div>
-        <div class="num" data-anim><strong data-count="4">0</strong><span>Mercados atendidos</span></div>
+        <div class="num" data-anim><strong data-count="5">0</strong><span>Mercados atendidos</span></div>
       </div>
     </section>
 
@@ -227,30 +228,56 @@
     </section>
 
     <!-- MERCADOS -->
-    <section class="section segments" id="mercados">
+    <section class="section markets" id="mercados">
       <div class="container">
-        <div class="head head--light" data-anim>
+        <div class="head" data-anim>
           <span class="kicker">Mercados</span>
-          <h2>Presentes nos principais setores da indústria</h2>
+          <h2>Mercados que atendemos</h2>
+          <p>Nossa experiência em dispositivos de usinagem e integração eletro-hidráulica gera soluções sob medida para as demandas de cada setor.</p>
         </div>
-        <div class="seg-grid">
-          <div class="seg" data-anim>
-            <svg viewBox="0 0 48 48"><path d="M8 30l4-10a4 4 0 0 1 4-3h16a4 4 0 0 1 4 3l4 10v8H8z"/><circle cx="15" cy="36" r="3"/><circle cx="33" cy="36" r="3"/><path d="M8 30h32"/></svg>
-            <h3>Automotivo</h3>
-          </div>
-          <div class="seg" data-anim>
-            <svg viewBox="0 0 48 48"><circle cx="11" cy="33" r="7"/><circle cx="37" cy="33" r="7"/><path d="M11 33l8-12h10l8 12M19 21l-3-6h-4M29 21l3-6h5"/></svg>
-            <h3>Motocicletas</h3>
-          </div>
-          <div class="seg" data-anim>
-            <svg viewBox="0 0 48 48"><circle cx="14" cy="34" r="8"/><circle cx="37" cy="36" r="5"/><path d="M14 26V12h14l4 10h6v9M22 12v10h10"/></svg>
-            <h3>Agronegócio</h3>
-          </div>
-          <div class="seg" data-anim>
-            <svg viewBox="0 0 48 48"><rect x="11" y="5" width="26" height="38" rx="3"/><path d="M11 17h26M16 11h4"/><circle cx="24" cy="30" r="7"/></svg>
-            <h3>Linha Branca</h3>
-          </div>
+        <div class="mk-grid">
+          <article class="mk" data-anim>
+            <img src="assets/img/mercado-auto-leve.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/hero-1.jpg'" />
+            <div class="mk__body">
+              <span class="mk__n">01</span>
+              <h3>Automotivo Linha Leve</h3>
+              <p>Blocos, cabeçotes, carcaças e tampas de motor e transmissão para veículos de passeio.</p>
+            </div>
+          </article>
+          <article class="mk" data-anim>
+            <img src="assets/img/mercado-auto-pesada.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/hero-3.jpg'" />
+            <div class="mk__body">
+              <span class="mk__n">02</span>
+              <h3>Automotivo Linha Pesada</h3>
+              <p>Componentes robustos para caminhões, ônibus e motores diesel, com grandes remoções de material.</p>
+            </div>
+          </article>
+          <article class="mk" data-anim>
+            <img src="assets/img/mercado-linha-branca.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/projeto-3d.jpg'" />
+            <div class="mk__body">
+              <span class="mk__n">03</span>
+              <h3>Linha Branca</h3>
+              <p>Fixação com alta repetibilidade para a produção seriada de componentes de eletrodomésticos.</p>
+            </div>
+          </article>
+          <article class="mk" data-anim>
+            <img src="assets/img/mercado-automacao.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/hero-2.jpg'" />
+            <div class="mk__body">
+              <span class="mk__n">04</span>
+              <h3>Automação Industrial</h3>
+              <p>Integração eletro-hidráulica, sensores e comando ligados ao CNC para controle total das fixações.</p>
+            </div>
+          </article>
+          <article class="mk" data-anim>
+            <img src="assets/img/mercado-agricola.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/img/empresa.jpg'" />
+            <div class="mk__body">
+              <span class="mk__n">05</span>
+              <h3>Linha Agrícola</h3>
+              <p>Dispositivos para peças de máquinas e implementos agrícolas, com robustez e estabilidade.</p>
+            </div>
+          </article>
         </div>
+        <div class="swipe" aria-hidden="true">Arraste para ver mais <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
       </div>
     </section>
 
@@ -310,7 +337,7 @@
   <footer class="footer">
     <div class="container footer__grid">
       <div>
-        <a href="#inicio" class="logo logo--light"><span class="logo__fallback">Decatec<small>Dispositivos de Usinagem &amp; Equipamentos Especiais</small></span></a>
+        <a href="#inicio" class="logo logo--light"><img src="assets/img/logo.png" alt="Decatec" class="logo__img" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://decatec.ind.br/wp-content/uploads/2021/04/cropped-Grupo-de-mascara-1.png'}else{this.remove()}" /><span class="logo__fallback">Decatec<small>Dispositivos de Usinagem &amp; Equipamentos Especiais</small></span></a>
         <p>Dispositivos de usinagem, integração eletro-hidráulica e equipamentos especiais para a indústria.</p>
         <div class="footer__social">
           <a href="https://www.facebook.com/decatecind" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
