@@ -19,15 +19,19 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 
 ## Abertura: torneira 3D com água
 
-A abertura mostra uma **torneira gourmet cromada com a água correndo**, sobre uma cozinha desfocada
-(lembra a foto da torneira do site antigo, só que viva). Com o mouse, a torneira inclina de leve.
-Ao rolar para fora da abertura, a alavanca fecha e a água para.
+A abertura mostra uma **torneira monocomando de bica alta** (o modelo mais comum hoje em cozinhas),
+cromada, sobre uma cozinha desfocada. Com o mouse, a torneira inclina de leve.
 
-- Modelo em código (`assets/js/torneira3d.js`): corpo torneado, bica em arco, arejador com colmeia,
-  alavanca lateral. O cromo reflete a própria foto da cozinha, mais faixas de luz.
-- Água: jato aerado com riscos que descem, borda clara, centro translúcido e gotas soltas que brilham.
+- **A água não para na abertura**: ela é desenhada numa camada presa à tela (`canvas.agua-tela`,
+  sem cliques) e cai pela página inteira, por cima de "Comprar peça / Chamar técnico", até sair
+  por baixo da tela. No fundo claro, a água muda de cor para continuar visível.
+- A torneira fica cortada na borda de baixo da abertura, como se saísse dela.
+- Ao rolar mais de um terço da abertura, a alavanca fecha: o jato se solta da bica e o resto da
+  água cai para fora da tela. Voltando ao topo, a torneira abre de novo.
+- Modelo em código (`assets/js/torneira3d.js`): corpo torneado, anel giratório, bica alta em arco,
+  arejador com colmeia, alavanca no alto. O cromo reflete a foto da cozinha, mais faixas de luz.
 - Sem WebGL: aparece a foto da torneira (`assets/img/torneira-3d.webp`). Com "reduzir movimento",
-  a torneira aparece parada.
+  tudo fica parado.
 
 ## "Mande uma foto" com a peça 3D
 
@@ -39,7 +43,13 @@ Arrastando, gira no próprio eixo. No fim aparece "No exemplo: cód. 4336004".
 - Modelo em `assets/js/peca3d.js` (roscas esculpidas, fenda do parafuso, marcas de torno, luz de estúdio).
 - Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
 - Sem WebGL ou com "reduzir movimento": foto do modelo aberto (`assets/img/acionador-3d-aberto.webp`).
-- No celular aparece uma etiqueta por vez.
+- Etiquetas: cada peça tem um lado fixo (acima ou abaixo do eixo), com linha até um ponto na peça.
+  Se duas se encostam, a de cima sobe. No celular aparece uma etiqueta por vez.
+
+## Lojas
+
+O topo de cada cartão de loja usa a foto da fachada (`assets/img/lojas/tatuape.webp` e
+`alphaville.webp`), escurecida de leve embaixo para o nome ficar legível.
 
 ## Fundos
 
@@ -95,7 +105,7 @@ assets/data/catalogo.json
 assets/img/catalogo/  fotos do catálogo
 ferramentas/          gerador do catálogo e dos fundos
 assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
-assets/js/abertura.js liga a torneira 3D (fecha ao rolar)
+assets/js/abertura.js liga a torneira 3D e a água (fecha ao rolar)
 assets/js/torneira3d.js modelo 3D da torneira e da água
 assets/js/estudio.js  liga o scroll à peça 3D de "Mande uma foto"
 assets/js/peca3d.js   modelo 3D da peça
