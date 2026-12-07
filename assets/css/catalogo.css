@@ -207,7 +207,8 @@
 .cards--lista h3 { margin: .2rem 0; -webkit-line-clamp: 2; }
 .cards--lista .card__spec { margin: 0; }
 .cards--lista .card__topo { justify-content: flex-start; gap: .75rem; }
-.cards--lista .btn--card { grid-column: 3; grid-row: 1 / span 3; width: auto; margin: 0; padding-inline: 1.2rem; }
+.cards--lista .card__acoes { grid-column: 3; grid-row: 1 / span 3; margin: 0; }
+.cards--lista .btn--card { width: auto; padding-inline: 1.2rem; }
 .cards--lista .card:hover { transform: translateX(3px); }
 
 /* mostrar mais */
