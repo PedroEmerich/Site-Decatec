@@ -281,8 +281,7 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   // ---------- estado ----------
   let umaPorVez = false, angulo = 0.4;
   let progresso = 0, progressoSuave = 0;
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  let rolar = 0.6, velRolar = 0, arrastando = false, ultX = 0;
+  const rolar = 0.6;   // ângulo fixo em torno do eixo (sem giro, para as etiquetas ficarem limpas)
   let visivel = true, rodando = false;
   const t0 = performance.now();
 
@@ -315,13 +314,6 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   function quadro(agora) {
     // amortece entrada
     progressoSuave += (progresso - progressoSuave) * (reduzirMovimento ? 1 : 0.2);
-    mouse.sx += (mouse.x - mouse.sx) * 0.08;
-    mouse.sy += (mouse.y - mouse.sy) * 0.08;
-    if (!arrastando) {
-      velRolar *= 0.94;
-      if (!reduzirMovimento) velRolar += (0.0022 - velRolar) * 0.02; // giro lento, mostra o brilho do metal
-    }
-    rolar += velRolar;
 
     // desmontagem em ordem: parafuso sai girando, depois cada peça
     const e = ease(clamp((progressoSuave - 0.02) / (FIM_DESMONTE - 0.02)));
@@ -342,7 +334,7 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
     eixo.position.y = -(ini + fim) / 2;
 
     // na diagonal: Z deita a peça (parafuso à esquerda) e levanta a ponta direita
-    pose.rotation.set(0.24 + mouse.sy * 0.2, -0.2 + mouse.sx * 0.3, -Math.PI / 2 + angulo);
+    pose.rotation.set(0.24, -0.2, -Math.PI / 2 + angulo);   // parada: as etiquetas não se cruzam
     giro.rotation.y = rolar;
     flutua.position.y = reduzirMovimento ? 0 : Math.sin(((agora || 0) - t0) / 1000 * 1.1) * 0.06;
     enquadrar(fim - ini);
@@ -361,8 +353,7 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
     posicionarRotulos(r, mostrar, ativa);
     aoProgresso && aoProgresso(progressoSuave);
 
-    const parado = Math.abs(progresso - progressoSuave) < 0.0005 && Math.abs(mouse.x - mouse.sx) < 0.001
-      && Math.abs(mouse.y - mouse.sy) < 0.001 && Math.abs(velRolar) < 0.0002 && !arrastando;
+    const parado = Math.abs(progresso - progressoSuave) < 0.0005;
     if (visivel && !(parado && reduzirMovimento)) requestAnimationFrame(quadro); else rodando = false;
   }
   // ---------- etiquetas ----------
@@ -418,22 +409,6 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   function pedir() { if (!rodando && visivel) { rodando = true; requestAnimationFrame(quadro); } }
 
   // ---------- entradas ----------
-  palco.addEventListener('pointermove', (ev) => {
-    const r = palco.getBoundingClientRect();
-    mouse.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
-    mouse.y = ((ev.clientY - r.top) / r.height) * 2 - 1;
-    if (arrastando) { velRolar = (ev.clientX - ultX) * 0.008; ultX = ev.clientX; }
-    pedir();
-  });
-  palco.addEventListener('pointerleave', () => { mouse.x = 0; mouse.y = 0; pedir(); });
-  palco.addEventListener('pointerdown', (ev) => {
-    if (ev.pointerType !== 'mouse') return; // no toque, o dedo rola a página
-    arrastando = true; ultX = ev.clientX; palco.setPointerCapture(ev.pointerId); palco.classList.add('arrastando');
-  });
-  const soltar = () => { arrastando = false; palco.classList.remove('arrastando'); pedir(); };
-  palco.addEventListener('pointerup', soltar);
-  palco.addEventListener('pointercancel', soltar);
-
   new ResizeObserver(medir).observe(palco);
   new IntersectionObserver(([en]) => { visivel = en.isIntersecting; pedir(); }).observe(palco);
   medir();
