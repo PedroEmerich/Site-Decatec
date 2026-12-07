@@ -14,31 +14,46 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 |---|---|
 | Fonte | Archivo (variável). Títulos largos e pesados, códigos de peça estreitos. Servida do próprio site, sem Google Fonts. |
 | Cores | Louça `#F4F7F8`, marinho `#0F3553` (da marca), latão `#8A6216` para os códigos, cromo `#B4C0C7` para as linhas. Verde `#15803D` só para WhatsApp. |
-| Destaque | Desenho de um reparo de válvula que se abre peça por peça ao carregar. É o único movimento automático. Ele não roda se a pessoa pediu menos movimento no sistema. |
-| Layout | Alinhado à esquerda. Peças em lista tipo tabela de peças, não em grade de cards. |
+| Destaque | Torneira 3D com água na abertura e a peça que desmonta em "Mande uma foto". Com "reduzir movimento" no sistema, tudo fica parado. |
+| Layout | Alinhado à esquerda. Peças em cards. Fundos com fotos desfocadas. |
 
-## Abertura 3D
+## Abertura: torneira 3D com água
 
-A abertura mostra o **reparo do acionador da válvula Hydra Luxo/Master (cód. 4336004)** em 3D.
-Ao rolar, a peça desmonta em ordem (o parafuso sai girando, como numa desmontagem de verdade)
-e cada parte ganha uma etiqueta. Com o mouse, a peça inclina; arrastando, gira no próprio eixo.
+A abertura mostra uma **torneira gourmet cromada com a água correndo**, sobre uma cozinha desfocada
+(lembra a foto da torneira do site antigo, só que viva). Com o mouse, a torneira inclina de leve.
+Ao rolar para fora da abertura, a alavanca fecha e a água para.
 
-- Modelo feito em código (`assets/js/peca3d.js`) a partir da foto da peça: quase tudo é peça de torno.
-  Materiais: aço inox, latão, plástico de engenharia e borracha.
+- Modelo em código (`assets/js/torneira3d.js`): corpo torneado, bica em arco, arejador com colmeia,
+  alavanca lateral. O cromo reflete a própria foto da cozinha, mais faixas de luz.
+- Água: jato aerado com riscos que descem, borda clara, centro translúcido e gotas soltas que brilham.
+- Sem WebGL: aparece a foto da torneira (`assets/img/torneira-3d.webp`). Com "reduzir movimento",
+  a torneira aparece parada.
+
+## "Mande uma foto" com a peça 3D
+
+Logo depois de "Peças mais procuradas". O texto fica parado à esquerda e o **reparo do acionador
+Hydra Luxo/Master (cód. 4336004)** desmonta à direita conforme a pessoa rola. A peça começa a abrir
+enquanto a seção ainda está entrando na tela, então abre inteira com pouca rolagem.
+Arrastando, gira no próprio eixo. No fim aparece "No exemplo: cód. 4336004".
+
+- Modelo em `assets/js/peca3d.js` (roscas esculpidas, fenda do parafuso, marcas de torno, luz de estúdio).
 - Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
-- Sem WebGL, sem JavaScript ou com "reduzir movimento" no sistema: aparece a foto do modelo aberto
-  (`assets/img/acionador-3d-aberto.webp`) e a página rola normal.
-- A peça fica na diagonal (esquerda embaixo, direita em cima) e abre por inteiro na primeira metade da rolagem da seção.
-- Realismo: roscas com o filete esculpido, fenda cortada na cabeça do parafuso, marcas de torno no metal,
-  grão no plástico e luz de estúdio (softboxes) feita em código. Nada de textura para baixar.
+- Sem WebGL ou com "reduzir movimento": foto do modelo aberto (`assets/img/acionador-3d-aberto.webp`).
 - No celular aparece uma etiqueta por vez.
+
+## Fundos
+
+Fotos desfocadas feitas por código (`ferramentas/gerar_fundos.py`): cozinha (abertura), bancada
+("Mande uma foto"), banheiro ("Qual é o problema?") e loja ("Nossas lojas"). Não usam banco de
+imagens, então não têm licença para controlar. Para trocar por fotos reais, basta substituir os
+arquivos em `assets/img/fundos/` com o mesmo nome.
 
 ## Seções da página
 
-1. Abertura 3D. 2. Duas portas (comprar peça / chamar técnico).
+1. Abertura (torneira 3D). 2. Duas portas (comprar peça / chamar técnico).
 3. **Qual é o problema?**: abas por sintoma, com a peça que costuma resolver, "Pedir preço" e "Chamar técnico para isso".
-4. **Catálogo em cards**, com busca e filtro Hydra/Deca. No celular mostra 6 e o botão "Mostrar mais".
-5. Serviço técnico + empresas. 6. Lojas. 7. "Mande uma foto". 8. Rodapé.
+4. **Peças mais procuradas** em cards, com busca e filtro Hydra/Deca. No celular mostra 6 e o botão "Mostrar mais".
+5. **Mande uma foto** (peça 3D que desmonta). 6. Serviço técnico + empresas. 7. Lojas. 8. Rodapé.
 
 O contato geral é só o balão do WhatsApp no canto da tela. Ficam os botões ligados a uma peça
 ou serviço ("Pedir preço", "Chamar técnico", "Agendar visita", "Pedir orçamento") e os das lojas.
@@ -78,10 +93,13 @@ assets/css/catalogo.css
 assets/js/catalogo.js filtros, ordem, busca e detalhe do catálogo
 assets/data/catalogo.json
 assets/img/catalogo/  fotos do catálogo
-ferramentas/          gerador do catálogo
+ferramentas/          gerador do catálogo e dos fundos
 assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
-assets/js/estudio.js  liga o scroll à peça 3D
+assets/js/abertura.js liga a torneira 3D (fecha ao rolar)
+assets/js/torneira3d.js modelo 3D da torneira e da água
+assets/js/estudio.js  liga o scroll à peça 3D de "Mande uma foto"
 assets/js/peca3d.js   modelo 3D da peça
+assets/img/fundos/    fotos desfocadas de fundo
 assets/js/efeitos.js  anel do cursor, foto da peça na lista, linha de "Como funciona"
 assets/vendor/        Three.js
 assets/fonts/         Archivo
