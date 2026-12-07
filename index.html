@@ -61,65 +61,54 @@
       <a href="#empresas">Para empresas</a>
       <a href="#lojas">Lojas</a>
     </nav>
-    <button class="btn btn--zap topo__zap" type="button" data-contato="zap">Falar no WhatsApp</button>
+    <button class="btn btn--zap topo__zap" type="button" data-contato="zap" data-origem="topo">Falar no WhatsApp</button>
   </div>
 </header>
 
 <main id="conteudo">
 
-  <!-- Abertura -->
-  <section class="hero" aria-labelledby="hero-titulo">
-    <div class="hero__texto">
-      <h1 id="hero-titulo">Peças originais e conserto Deca e Hydra</h1>
-      <p class="hero__sub">Somos Serviço Autorizado há mais de 24 anos. Vendemos a peça certa e consertamos na sua casa ou empresa.</p>
-      <div class="hero__acoes">
-        <button class="btn btn--zap btn--grande" type="button" data-contato="zap">Falar no WhatsApp</button>
-        <a class="link-forte" href="#pecas">Buscar peça</a>
+  <!-- Abertura: a peça desmonta conforme a pessoa rola -->
+  <section class="estudio" id="inicio" aria-labelledby="hero-titulo">
+    <div class="estudio__fixo">
+      <div class="estudio__texto">
+        <div class="estudio__passo estudio__passo--1">
+          <h1 id="hero-titulo">Peças originais e conserto Deca e Hydra</h1>
+          <p class="estudio__sub">Somos Serviço Autorizado há mais de 24 anos. Vendemos a peça certa e consertamos na sua casa ou empresa.</p>
+          <div class="estudio__acoes">
+            <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="abertura">Falar no WhatsApp</button>
+            <a class="link-claro" href="#pecas">Buscar peça</a>
+          </div>
+        </div>
+        <div class="estudio__passo estudio__passo--2">
+          <p class="estudio__cod">cód. 4336004</p>
+          <h2 class="estudio__nome">Reparo do acionador da válvula Hydra Luxo e Master</h2>
+          <p class="estudio__sub">São 8 partes: parafuso inox, guia, mola, bucha de latão, êmbolo, corpo e dois anéis de vedação. Se o botão da descarga não volta ou vaza água por ele, o problema costuma estar aqui.</p>
+          <div class="estudio__acoes">
+            <button class="btn btn--zap" type="button" data-contato="zap" data-origem="abertura-peca" data-peca="Reparo do acionador Hydra Luxo 2520 / Master 2530 — código 4336004">Pedir preço desta peça</button>
+            <a class="link-claro" href="#pecas">Ver outras peças</a>
+          </div>
+        </div>
       </div>
+
+      <div class="estudio__palco" id="palco">
+        <img class="estudio__cartaz" src="assets/img/acionador-3d-aberto.webp" width="1200" height="700" alt="Reparo do acionador da válvula Hydra, código 4336004: parafuso inox, mola, bucha de latão, corpo branco e anéis de vedação.">
+        <canvas class="estudio__canvas" aria-hidden="true"></canvas>
+        <div class="estudio__rotulos" aria-hidden="true">
+          <span class="rotulo rotulo--cima" data-parte="parafuso"><b>Parafuso inox</b></span>
+          <span class="rotulo" data-parte="guia"><b>Guia</b></span>
+          <span class="rotulo rotulo--cima rotulo--longe" data-parte="mola"><b>Mola de retorno</b></span>
+          <span class="rotulo rotulo--longe" data-parte="bucha"><b>Bucha de latão</b></span>
+          <span class="rotulo rotulo--cima" data-parte="embolo"><b>Êmbolo</b></span>
+          <span class="rotulo" data-parte="anel1"><b>Anel de vedação</b></span>
+          <span class="rotulo rotulo--cima rotulo--longe" data-parte="corpo"><b>Corpo</b></span>
+          <span class="rotulo" data-parte="anel2"><b>Anel de vedação</b></span>
+        </div>
+        <p class="estudio__dica" aria-hidden="true"><span class="estudio__dica-rolar">Role para desmontar</span><span class="estudio__dica-girar">Arraste para girar</span></p>
+      </div>
+
+      <div class="estudio__trilho" aria-hidden="true"><i></i></div>
+      <p class="estudio__nota">Modelo 3D feito a partir da peça original. Cores e medidas aproximadas.</p>
     </div>
-
-    <figure class="hero__desenho">
-      <svg viewBox="0 0 520 560" role="img" aria-labelledby="desenho-titulo">
-        <title id="desenho-titulo">Desenho de um reparo de válvula de descarga separado em seis partes: acionador, haste, mola, pistão, vedante e sede.</title>
-        <line class="eixo" x1="200" y1="20" x2="200" y2="540"/>
-        <g class="p p1">
-          <path class="peca" d="M130 52 v26 a70 14 0 0 0 140 0 v-26"/>
-          <ellipse class="peca peca--topo" cx="200" cy="52" rx="70" ry="14"/>
-          <ellipse class="traco" cx="200" cy="52" rx="34" ry="6.5"/>
-        </g>
-        <g class="p p2">
-          <rect class="peca peca--latao" x="193" y="112" width="14" height="140"/>
-          <ellipse class="peca peca--latao" cx="200" cy="112" rx="7" ry="2.5"/>
-        </g>
-        <g class="p p3">
-          <polyline class="mola" points="200,150 230,158 170,170 230,182 170,194 230,206 170,218 230,230 200,238"/>
-        </g>
-        <g class="p p4">
-          <path class="peca" d="M150 282 v46 a50 11 0 0 0 100 0 v-46"/>
-          <ellipse class="peca peca--topo" cx="200" cy="282" rx="50" ry="11"/>
-          <path class="traco" d="M150 298 a50 11 0 0 0 100 0 M150 312 a50 11 0 0 0 100 0"/>
-        </g>
-        <g class="p p5">
-          <ellipse class="peca peca--escura" cx="200" cy="378" rx="56" ry="12"/>
-          <ellipse class="furo" cx="200" cy="377" rx="20" ry="4.5"/>
-        </g>
-        <g class="p p6">
-          <path class="peca peca--latao" d="M162 436 v52 a38 9 0 0 0 76 0 v-52"/>
-          <ellipse class="peca peca--latao" cx="200" cy="436" rx="76" ry="16"/>
-          <ellipse class="traco" cx="200" cy="434" rx="38" ry="8"/>
-        </g>
-
-        <g class="rotulos">
-          <g class="r r1"><path d="M272 62 H330"/><text x="338" y="58" class="r__nome">Acionador</text><text x="338" y="78" class="r__desc">o botão na parede</text></g>
-          <g class="r r2"><path d="M209 132 L250 120 H330"/><text x="338" y="116" class="r__nome">Haste</text><text x="338" y="136" class="r__desc">liga o botão ao pistão</text></g>
-          <g class="r r3"><path d="M232 196 H330"/><text x="338" y="192" class="r__nome">Mola</text><text x="338" y="212" class="r__desc">faz o pistão voltar</text></g>
-          <g class="r r4"><path d="M252 304 H330"/><text x="338" y="300" class="r__nome">Pistão</text><text x="338" y="320" class="r__desc">abre e fecha a água</text></g>
-          <g class="r r5"><path d="M258 378 H330"/><text x="338" y="374" class="r__nome">Vedante</text><text x="338" y="394" class="r__desc">segura o vazamento</text></g>
-          <g class="r r6"><path d="M278 440 L300 458 H330"/><text x="338" y="454" class="r__nome">Sede</text><text x="338" y="474" class="r__desc">onde o vedante encosta</text></g>
-        </g>
-      </svg>
-      <figcaption>Reparo de válvula de descarga, aberto peça por peça. Desenho ilustrativo. Vendemos cada parte separada ou o reparo completo.</figcaption>
-    </figure>
   </section>
 
   <!-- Duas portas -->
@@ -147,7 +136,7 @@
       <li><a href="https://www.decatec.com.br/produto/sifoes-cozinha-e-lavatorio"><span>Sifão ou ralo com problema</span><i aria-hidden="true"></i><b>Ver peças</b></a></li>
       <li><a href="https://www.decatec.com.br/produto/caixa-acoplada-deca"><span>Caixa acoplada com defeito</span><i aria-hidden="true"></i><b>Ver peças</b></a></li>
     </ul>
-    <p class="problemas__foto">Não sabe qual é a sua peça? <button class="link-forte" type="button" data-contato="zap" data-msg="Olá! Vim pelo site. Não sei qual é a minha peça. Posso mandar uma foto?">Mande uma foto pelo WhatsApp</button> que a gente identifica.</p>
+    <p class="problemas__foto">Não sabe qual é a sua peça? <button class="link-forte" type="button" data-contato="zap" data-direto data-origem="foto" data-msg="Olá! Vim pelo site. Não sei qual é a minha peça. Posso mandar uma foto?">Mande uma foto pelo WhatsApp</button> que a gente identifica.</p>
   </section>
 
   <!-- Peças -->
@@ -163,7 +152,7 @@
     </div>
 
     <p class="sr" id="busca-status" role="status" aria-live="polite"></p>
-    <ol class="lista" id="lista">
+    <ol class="lista lista--curta" id="lista">
       <li class="item" data-busca="reparo valvula hydra unificado 2511 2515 2516 2517 vce vcr lisa descarga">
         <img src="assets/img/reparo-hydra-4686874.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo para válvula Hydra 2511, 2515, 2516 e 2517</h3><p>Modelos VCE, VCR e Lisa. Baixa pressão, 1½".</p></div>
@@ -194,19 +183,19 @@
         <span class="item__cod">4688224</span><span class="item__marca">Deca</span>
         <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ¾ — código 4688224">Pedir preço<span class="sr"> de Reparo MVS para registro de pressão Deca 1416 ¾</span></button>
       </li>
-      <li class="item" data-busca="reparo mvs registro pressao deca 1416 1/2">
+      <li class="item" data-mais data-busca="reparo mvs registro pressao deca 1416 1/2">
         <img src="assets/img/reparo-mvs-4688204.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para registro de pressão Deca 1416</h3><p>Bitola ½".</p></div>
         <span class="item__cod">4688204</span><span class="item__marca">Deca</span>
         <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ½ — código 4688204">Pedir preço<span class="sr"> de Reparo MVS para registro de pressão Deca 1416 ½</span></button>
       </li>
-      <li class="item" data-busca="vedante mvs ii registro pressao deca">
+      <li class="item" data-mais data-busca="vedante mvs ii registro pressao deca">
         <img src="assets/img/vedante-4152084.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Vedante MVS II para registro de pressão</h3><p>Bitolas ½" e ¾".</p></div>
         <span class="item__cod">4152084</span><span class="item__marca">Deca</span>
         <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Vedante MVS II para registro de pressão — código 4152084">Pedir preço<span class="sr"> de Vedante MVS II para registro de pressão</span></button>
       </li>
-      <li class="item" data-busca="reparo mvs torneira misturador deca 1256 c44 c50 c53">
+      <li class="item" data-mais data-busca="reparo mvs torneira misturador deca 1256 c44 c50 c53">
         <img src="assets/img/reparo-misturador-4688124.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para misturador Deca 1256/8</h3><p>Modelos C44, C50 e C53.</p></div>
         <span class="item__cod">4688124</span><span class="item__marca">Deca</span>
@@ -238,9 +227,11 @@
       </li>
     </ol>
 
+    <button class="btn btn--linha mais" type="button" id="mais" aria-controls="lista" aria-expanded="false">Mostrar mais 3 peças</button>
+
     <div class="vazio" id="vazio" hidden>
       <p><strong>Não achamos essa peça na lista.</strong> Confira o código ou mande uma foto pelo WhatsApp que a gente ajuda.</p>
-      <button class="btn btn--zap" type="button" data-contato="zap" id="vazio-zap">Perguntar no WhatsApp</button>
+      <button class="btn btn--zap" type="button" data-contato="zap" data-direto data-origem="busca-vazia" id="vazio-zap">Perguntar no WhatsApp</button>
     </div>
 
     <p class="pecas__pe">Preço sob consulta. Respondemos no WhatsApp em horário comercial. <a class="link-forte" href="https://www.decatec.com.br/produto/basicos-residenciais">Ver todas as peças</a></p>
@@ -249,25 +240,22 @@
   <!-- Ficha -->
   <section class="secao ficha" aria-labelledby="ficha-titulo">
     <h2 id="ficha-titulo">Por que comprar com a gente</h2>
-    <dl class="ficha__tabela">
-      <div><dt>Autorização</dt><dd>Serviço Autorizado Deca e Hydra</dd></div>
-      <div><dt>No mercado</dt><dd><span class="ficha__num">24+</span> anos</dd></div>
-      <div><dt>Peças</dt><dd><span class="ficha__num">2.000+</span> itens, todos originais</dd></div>
-      <div><dt>Lojas</dt><dd>Tatuapé, em São Paulo, e Alphaville, em Barueri</dd></div>
-      <div><dt>Envio</dt><dd>Para qualquer cidade do Brasil</dd></div>
-    </dl>
-  </section>
+    <div class="ficha__grade">
+      <dl class="ficha__tabela">
+        <div><dt>No mercado</dt><dd><span class="ficha__num">24+</span> anos</dd></div>
+        <div><dt>Peças</dt><dd><span class="ficha__num">2.000+</span> itens, todos originais</dd></div>
+        <div><dt>Envio</dt><dd>Para qualquer cidade do Brasil</dd></div>
+      </dl>
 
-  <!-- Empresas -->
-  <section class="secao empresas" id="empresas" aria-labelledby="empresas-titulo">
-    <div class="empresas__texto">
-      <h2 id="empresas-titulo">Manutenção para empresas e condomínios</h2>
-      <p>Atendemos hotéis, hospitais, escolas, shoppings, condomínios e revendas. Peça original, técnico treinado e atendimento no pós-venda.</p>
-      <button class="btn btn--marinho" type="button" data-contato="zap" data-msg="Olá! Vim pelo site. Quero um orçamento de manutenção para minha empresa ou condomínio.">Pedir orçamento</button>
+      <div class="empresas" id="empresas">
+        <h3 id="empresas-titulo">Para empresas e condomínios</h3>
+        <p>Manutenção com peça original, técnico treinado e pós-venda para:</p>
+        <ul class="empresas__tipos">
+          <li>Condomínios</li><li>Hotéis e pousadas</li><li>Hospitais e clínicas</li><li>Escolas e faculdades</li><li>Shoppings e lojas</li><li>Revendas e home centers</li>
+        </ul>
+        <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="empresas" data-msg="Olá! Vim pelo site. Quero um orçamento de manutenção para minha empresa ou condomínio.">Pedir orçamento</button>
+      </div>
     </div>
-    <ul class="empresas__tipos" aria-label="Quem atendemos">
-      <li>Condomínios</li><li>Hotéis e pousadas</li><li>Hospitais e clínicas</li><li>Escolas e faculdades</li><li>Shoppings e lojas</li><li>Revendas e home centers</li>
-    </ul>
   </section>
 
   <!-- Como funciona -->
@@ -278,7 +266,7 @@
       <li><h3>A gente agenda</h3><p>Um técnico vai até você no dia combinado.</p></li>
       <li><h3>Problema resolvido</h3><p>Conserto com peça original e garantia.</p></li>
     </ol>
-    <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-msg="Olá! Vim pelo site. Quero agendar uma visita técnica.">Agendar visita</button>
+    <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="visita" data-msg="Olá! Vim pelo site. Quero agendar uma visita técnica.">Agendar visita</button>
   </section>
 
   <!-- Lojas -->
@@ -287,6 +275,8 @@
     <div class="lojas__grade">
       <article class="loja">
         <h3>Tatuapé</h3>
+        <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->
+        <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
         <address>Rua Cantagalo, 1778, Tatuapé<br>São Paulo, SP, 03319-001</address>
         <p class="loja__tel"><a href="tel:+551129418492">(11) 2941-8492</a><br><a href="tel:+551129412340">(11) 2941-2340</a></p>
         <p><a href="mailto:decahydra@decahydra.com">decahydra@decahydra.com</a></p>
@@ -297,6 +287,8 @@
       </article>
       <article class="loja">
         <h3>Alphaville</h3>
+        <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->
+        <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
         <address>Calçada dos Cravos, 116, Centro Comercial<br>Alphaville, Barueri, SP, 06453-053</address>
         <p class="loja__tel"><a href="tel:+551141958226">(11) 4195-8226</a><br><a href="tel:+551141958215">(11) 4195-8215</a></p>
         <p><a href="mailto:decatec@decatec.com.br">decatec@decatec.com.br</a></p>
@@ -346,8 +338,8 @@
 
 <!-- Barra fixa no celular -->
 <aside class="barra" aria-label="Contato rápido">
-  <button class="btn btn--zap" type="button" data-contato="zap">WhatsApp</button>
-  <button class="btn btn--marinho" type="button" data-contato="tel">Ligar</button>
+  <button class="btn btn--zap" type="button" data-contato="zap" data-origem="barra">WhatsApp</button>
+  <button class="btn btn--marinho" type="button" data-contato="tel" data-origem="barra">Ligar</button>
 </aside>
 
 <!-- Escolha da loja -->
@@ -363,6 +355,10 @@
   </form>
 </dialog>
 
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/efeitos.js" defer></script>
+<script type="module" src="assets/js/estudio.js"></script>
 </body>
 </html>

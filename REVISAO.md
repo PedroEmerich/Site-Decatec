@@ -89,8 +89,8 @@ comparada com a [crítica do site antigo](CRITICA.md).
 1. **Resolver os links para o site antigo** (A). Escolher com o cliente: páginas de categoria novas neste site, ou loja antiga num subdomínio (`loja.decatec.com.br`) com links trocados. *Bloqueia a troca do domínio.*
 2. **Dar a opção de conserto em cada problema** (B): "Ver peças" e "Chamar técnico" lado a lado.
 3. **Fotos reais e prova social** (D): equipe, fachada das 2 lojas, fotos de peça em fundo branco e com resolução maior, e 2 ou 3 avaliações do Google.
-4. **Cortar o passo da escolha de loja** (C): pedir preço de peça vai direto para um WhatsApp central. A escolha fica só para visita técnica e "Ligar".
-5. **Mostrar horário e encurtar o celular** (E, F): horário junto do botão de WhatsApp e nas lojas; juntar "Por que comprar" com "Empresas".
-6. **Medir** (H): contar cliques em WhatsApp/Ligar e buscas sem resultado (ex.: Vercel Analytics, sem cookies).
+4. ✅ *Feito.* **Cortar o passo da escolha de loja** (C): pedir preço de peça vai direto para um WhatsApp central. A escolha fica só para visita técnica e "Ligar".
+5. ✅ *Feito em parte: celular de ~6.700 para ~6.050 px; seções juntas; linha de horário pronta, esperando o cliente.* **Mostrar horário e encurtar o celular** (E, F): horário junto do botão de WhatsApp e nas lojas; juntar "Por que comprar" com "Empresas".
+6. ✅ *Feito: Vercel Web Analytics; ativar no painel.* **Medir** (H): contar cliques em WhatsApp/Ligar e buscas sem resultado (ex.: Vercel Analytics, sem cookies).
 7. **Teste com leitor de tela de verdade** (VoiceOver no iPhone e NVDA no Windows), 20 minutos. Os testes automáticos e de teclado passaram, mas não substituem isso.
 8. CNPJ, formas de pagamento e logo em SVG, quando o cliente enviar (G).
