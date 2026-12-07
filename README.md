@@ -19,8 +19,14 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 
 ## Abertura: torneira 3D com água
 
-A abertura mostra uma **torneira monocomando de bica alta** (o modelo mais comum hoje em cozinhas),
-cromada, sobre uma cozinha desfocada. Com o mouse, a torneira inclina de leve.
+A abertura mostra um **misturador monocomando de bica cascata** (corpo quadrado, bica chata e
+alavanca em cima, como os de lavatório de hoje), cromado, sobre uma cozinha desfocada.
+A água sai pela boca em **lâmina** larga e transparente, faz a curva e se fecha numa coluna ao cair.
+Com o mouse, a torneira inclina de leve.
+
+- **Sem troca de imagem na frente da pessoa**: a torneira 3D começa a carregar junto com a página
+  e só aparece (com um esmaecer) quando o primeiro quadro, já com o reflexo, está pronto. A foto
+  só aparece se não houver WebGL ou se o 3D demorar mais de 10 s.
 
 - **A água não para na abertura**: ela é desenhada numa camada presa à tela (`canvas.agua-tela`,
   sem cliques) e cai pela página inteira, por cima de "Comprar peça / Chamar técnico", até sair
@@ -28,8 +34,9 @@ cromada, sobre uma cozinha desfocada. Com o mouse, a torneira inclina de leve.
 - A torneira fica cortada na borda de baixo da abertura, como se saísse dela.
 - Ao rolar mais de um terço da abertura, a alavanca fecha: o jato se solta da bica e o resto da
   água cai para fora da tela. Voltando ao topo, a torneira abre de novo.
-- Modelo em código (`assets/js/torneira3d.js`): corpo torneado, anel giratório, bica alta em arco,
-  arejador com colmeia, alavanca no alto. O cromo reflete a foto da cozinha, mais faixas de luz.
+- Modelo em código (`assets/js/torneira3d.js`): corpo quadrado com cantos arredondados, bica
+  cascata com lábio e fenda, alavanca em placa. O cromo reflete a foto da cozinha, rebatedores
+  e faixas de luz. A lâmina é um sombreador próprio (riscos de ar, reflexo, borda mais grossa).
 - Sem WebGL: aparece a foto da torneira (`assets/img/torneira-3d.webp`). Com "reduzir movimento",
   tudo fica parado.
 
@@ -38,7 +45,7 @@ cromada, sobre uma cozinha desfocada. Com o mouse, a torneira inclina de leve.
 Logo depois de "Peças mais procuradas". O texto fica parado à esquerda e o **reparo do acionador
 Hydra Luxo/Master (cód. 4336004)** desmonta à direita conforme a pessoa rola. A peça começa a abrir
 enquanto a seção ainda está entrando na tela, então abre inteira com pouca rolagem.
-Arrastando, gira no próprio eixo. No fim aparece "No exemplo: cód. 4336004".
+A peça fica parada (não gira sozinha nem com o mouse), para as etiquetas não se cruzarem. No fim aparece "No exemplo: cód. 4336004".
 
 - Modelo em `assets/js/peca3d.js` (roscas esculpidas, fenda do parafuso, marcas de torno, luz de estúdio).
 - Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
@@ -61,19 +68,35 @@ arquivos em `assets/img/fundos/` com o mesmo nome.
 ## Seções da página
 
 1. Abertura (torneira 3D). 2. Duas portas (comprar peça / chamar técnico).
-3. **Qual é o problema?**: abas por sintoma, com a peça que costuma resolver, "Pedir preço" e "Chamar técnico para isso".
-4. **Peças mais procuradas** em cards, com busca e filtro Hydra/Deca. No celular mostra 6 e o botão "Mostrar mais".
+3. **Qual é o problema?**: abas por sintoma, com a peça que costuma resolver, "Comprar" e "Chamar técnico para isso".
+   No computador, a lista de problemas acompanha a rolagem até o fim do cartão da direita.
+4. **Peças mais procuradas** em cards (sem busca nem filtro: isso fica no catálogo completo).
+   No celular mostra 6 e o botão "Mostrar mais".
 5. **Mande uma foto** (peça 3D que desmonta). 6. Serviço técnico + empresas. 7. Lojas. 8. Rodapé.
 
 O contato geral é só o balão do WhatsApp no canto da tela. Ficam os botões ligados a uma peça
-ou serviço ("Pedir preço", "Chamar técnico", "Agendar visita", "Pedir orçamento") e os das lojas.
+ou serviço ("Comprar", "Chamar técnico", "Pedir orçamento") e os das lojas.
+
+**Menu do topo**: um link para cada parte da página e, no fim, o botão branco **Catálogo de peças**.
+No celular, o botão fica ao lado do logo e os links passam de lado.
+
+## Comprar e carrinho
+
+Cada peça (no catálogo e em "Peças mais procuradas") tem **Comprar** e o ícone de carrinho.
+
+- **Comprar** abre o WhatsApp com a mensagem pronta: "quero comprar esta peça: …".
+- O **carrinho** junta várias peças. Ele não fica salvo: some ao fechar ou recarregar a página.
+  O botão "Carrinho" aparece no canto de baixo, ao lado do balão do WhatsApp. Lá dá para mudar a
+  quantidade, tirar peças e tocar em **Comprar pelo WhatsApp**: a mensagem vai com a lista, as
+  quantidades e o total de peças.
+- Código em `assets/js/carrinho.js`. O número do WhatsApp é o mesmo de `LOJA_PECAS` (`site.js`).
 
 ## Catálogo (`catalogo.html`)
 
 Todas as peças da loja antiga (195), com fotos, em cards. Filtros (marca, categoria, linha da válvula,
 tipo de peça, bitola) num painel de vidro, com a contagem de cada opção. Ordenar por mais procuradas,
 nome ou código. Vista em grade ou lista. Busca por nome, código ou texto da descrição. Detalhe da peça
-numa janela com ficha, "Pedir preço no WhatsApp" e "Copiar código". Os filtros ficam na URL
+numa janela com ficha, "Comprar pelo WhatsApp", "Pôr no carrinho" e "Copiar código". Os filtros ficam na URL
 (ex.: `catalogo.html?cat=descarga&marca=hydra`), então dá para mandar o link de uma busca.
 No celular, os filtros abrem numa gaveta que sobe de baixo.
 
@@ -104,7 +127,8 @@ assets/js/catalogo.js filtros, ordem, busca e detalhe do catálogo
 assets/data/catalogo.json
 assets/img/catalogo/  fotos do catálogo
 ferramentas/          gerador do catálogo e dos fundos
-assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
+assets/js/site.js     escolha da loja (WhatsApp/telefone), abas de problema
+assets/js/carrinho.js carrinho de peças (não salvo) e mensagem do WhatsApp
 assets/js/abertura.js liga a torneira 3D e a água (fecha ao rolar)
 assets/js/torneira3d.js modelo 3D da torneira e da água
 assets/js/estudio.js  liga o scroll à peça 3D de "Mande uma foto"
@@ -140,12 +164,10 @@ python3 -m http.server 8000
 ## Como funciona
 
 - **Pedido de peça vai direto para o WhatsApp do Tatuapé**, sem perguntar a loja:
-  "Pedir preço", "Mande uma foto" e "Perguntar no WhatsApp" (busca sem resultado).
+  "Comprar", o carrinho e "Mande uma foto".
   A mensagem já leva o nome e o código da peça. Para trocar a loja, mude `LOJA_PECAS` em `assets/js/site.js`.
 - Contato geral, visita técnica, orçamento e "Ligar" abrem a escolha entre **Tatuapé** e **Alphaville**.
-- No celular a lista mostra 5 peças e um botão "Mostrar mais 3 peças". Ao buscar, aparecem todas.
 - No celular, uma barra fixa embaixo tem **WhatsApp** e **Ligar**.
-- A busca filtra as 12 peças da página. Se não achar nada, oferece perguntar no WhatsApp.
 - Os links de categoria ainda apontam para a loja atual (`decatec.com.br/produto/...`).
 
 ## Horário das lojas
@@ -180,4 +202,4 @@ Não usa cookies. Fora da Vercel (ou no `localhost`) o script não carrega e nad
 - Área atendida, prazo e garantia do serviço técnico.
 - Horário das lojas e CNPJ para o rodapé.
 - A loja online antiga tem **195 peças**, não 2.000+. Se o número 2.000+ vale para o estoque das lojas, ok; se não, trocar no site.
-- Preço: o catálogo não mostra preço (a loja antiga também não tinha em todos). Hoje é "Pedir preço" pelo WhatsApp.
+- Preço: o catálogo não mostra preço (a loja antiga também não tinha em todos). Hoje é "Comprar" (ou o carrinho) pelo WhatsApp, e a loja responde com o preço.

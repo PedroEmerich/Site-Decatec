@@ -1,4 +1,4 @@
-// Decatec: escolha de loja (WhatsApp/telefone), abas de problema, busca e filtro de peças.
+// Decatec: escolha de loja (WhatsApp/telefone), abas de problema e lista de peças.
 (() => {
   const LOJAS = {
     tatuape:    { zap: '5511987920607', zapTxt: '(11) 98792-0607', tel: '+551129418492', telTxt: '(11) 2941-8492' },
@@ -12,6 +12,13 @@
   const medir = (nome, dados) => { try { window.va && window.va('event', { name: nome, data: dados }); } catch (_) {} };
   const lojaDoNumero = (txt) => Object.keys(LOJAS).find((k) => txt.includes(LOJAS[k].zap) || txt.includes(LOJAS[k].tel.slice(1))) || 'outra';
   let origemAtual = 'pagina';
+
+  // pedido de peça: abre o WhatsApp da loja de peças, com a mensagem pronta
+  function zapPecas(msg, origem) {
+    medir('WhatsApp', { origem, loja: LOJA_PECAS });
+    window.open('https://wa.me/' + LOJAS[LOJA_PECAS].zap + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+  window.decatecZapPecas = zapPecas; // usado pelo carrinho
 
   const dlg = document.getElementById('escolha');
   const titulo = document.getElementById('escolha-titulo');
@@ -48,13 +55,11 @@
     if (!b) return;
     e.preventDefault();
     const peca = b.dataset.peca;
-    const msg = b.dataset.msg || (peca ? `Olá! Quero o preço da peça: ${peca}.` : MSG_PADRAO);
+    const msg = b.dataset.msg || (peca ? `Olá! Vim pelo site e quero comprar esta peça: ${peca}.` : MSG_PADRAO);
     origemAtual = b.dataset.origem || (peca ? 'peca' : 'pagina');
     if (b.dataset.contato === 'zap' && (peca || b.hasAttribute('data-direto'))) {
       // pedido de peça: abre o WhatsApp direto, sem escolher loja
-      const l = LOJAS[LOJA_PECAS];
-      medir('WhatsApp', { origem: origemAtual, loja: LOJA_PECAS });
-      window.open('https://wa.me/' + l.zap + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      zapPecas(msg, origemAtual);
       return;
     }
     abrir(b.dataset.contato, msg, peca);
@@ -103,74 +108,15 @@
     orientar(); mq.addEventListener('change', orientar);
   }
 
-  // ---- busca da página inicial (o catálogo tem a dele) ----
-  const campo = document.getElementById('busca');
-  if (!campo || !document.getElementById('lista')) return;
-  const itens = [...document.querySelectorAll('#lista .card')];
-  const vazio = document.getElementById('vazio');
-  const vazioZap = document.getElementById('vazio-zap');
-  const status = document.getElementById('busca-status');
-  let espera;
-  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-
-  itens.forEach((li) => {
-    li._texto = norm(li.dataset.busca + ' ' + li.textContent);
-  });
-
-  // celular: 6 peças e botão "Mostrar mais"
+  // ---- peças mais procuradas: no celular, 6 peças e botão "Mostrar mais" ----
   const lista = document.getElementById('lista');
   const mais = document.getElementById('mais');
-  let aberta = false;
-  mais.addEventListener('click', () => {
-    aberta = true;
-    lista.classList.remove('cards--curta');
-    mais.setAttribute('aria-expanded', 'true');
-    const prox = lista.querySelector('.card[data-mais] .btn');
-    if (prox) prox.focus(); // leva o foco à primeira peça que apareceu
-  });
-
-  // filtro por marca
-  let marca = 'todas';
-  const filtros = [...document.querySelectorAll('.filtro')];
-  filtros.forEach((f) => f.addEventListener('click', () => {
-    marca = f.dataset.filtro;
-    filtros.forEach((g) => g.setAttribute('aria-pressed', g === f));
-    filtrar(true);
-  }));
-
-  function filtrar(avisar) {
-    const q = norm(campo.value.trim());
-    const termos = q.split(/\s+/).filter(Boolean);
-    const filtrando = termos.length || marca !== 'todas';
-    // buscando ou filtrando, mostra todos os resultados
-    lista.classList.toggle('cards--curta', !aberta && !filtrando);
-    let achou = 0;
-    itens.forEach((li) => {
-      const ok = termos.every((t) => li._texto.includes(t)) && (marca === 'todas' || li.dataset.marca === marca);
-      li.hidden = !ok;
-      if (ok) achou++;
+  if (lista && mais) {
+    mais.addEventListener('click', () => {
+      lista.classList.remove('cards--curta');
+      mais.setAttribute('aria-expanded', 'true');
+      const prox = lista.querySelector('.card[data-mais] .btn');
+      if (prox) prox.focus(); // leva o foco à primeira peça que apareceu
     });
-    vazio.hidden = achou > 0;
-    // avisa o leitor de tela depois que a pessoa para de digitar
-    clearTimeout(espera);
-    espera = setTimeout(() => {
-      status.textContent = !filtrando && avisar !== true ? ''
-        : achou === 0 ? 'Nenhuma peça encontrada.'
-        : achou === 1 ? '1 peça encontrada.' : `${achou} peças encontradas.`;
-    }, avisar === true ? 50 : 500);
-    if (!achou) vazioZap.dataset.msg = `Olá! Procuro a peça "${campo.value.trim()}". Vocês têm?`;
-  }
-
-  campo.addEventListener('input', () => filtrar());
-  campo.form.addEventListener('submit', (e) => { e.preventDefault(); filtrar(); semResultado(); });
-  campo.addEventListener('change', semResultado); // ao sair do campo ou apertar Enter
-
-  // conta buscas sem resultado: mostra quais peças as pessoas procuram e não acham
-  let ultimaVazia = '';
-  function semResultado() {
-    const termo = campo.value.trim().slice(0, 40);
-    if (!termo || vazio.hidden || termo === ultimaVazia) return; // vazio.hidden = achou peças
-    ultimaVazia = termo;
-    medir('Busca sem resultado', { termo });
   }
 })();

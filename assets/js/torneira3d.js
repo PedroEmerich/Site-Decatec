@@ -1,32 +1,26 @@
-// Decatec — abertura: misturador monocomando cromado (bica alta, alavanca em cima) com água correndo.
-// A torneira fica na abertura, mas a água é desenhada num canvas preso à tela: ela cai pela página
-// inteira, passa por cima das outras partes e sai por baixo da tela. Ao rolar, a alavanca baixa,
-// a água corta e o resto do jato cai para fora. Voltando ao topo, a torneira abre de novo.
+// Decatec — abertura: misturador monocomando de bica cascata (corpo quadrado, bica chata,
+// alavanca em cima), com a lâmina de água saindo pela boca. A torneira fica na abertura, mas a água
+// é desenhada num canvas preso à tela: ela cai pela página inteira, passa por cima das outras partes
+// e sai por baixo da tela. Ao rolar, a alavanca baixa, a água corta e o resto cai para fora.
 import * as THREE from '../vendor/three.module.min.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const V2 = (r, y) => new THREE.Vector2(r, y);
 
 // ---------- medidas (unidades ~ cm) ----------
-const XC = 4.0;              // eixo do corpo
-const R_CORPO = 1.0;
-const R_BICA = 0.42;
-const X_SAIDA = -1.3;        // eixo da descida da bica (onde cai a água)
-const SAIDA_Y = 4.3;         // fim do tubo
-const AREJ_Y = 3.78;         // boca do arejador
-const R_JATO = 0.34;
-// caixa da torneira (para enquadrar): da ponta do arejador até a ponta da alavanca
-const CAIXA = { esq: -1.95, dir: 7.4, topo: 7.2 };
-
-class ArcoXY extends THREE.Curve {
-  constructor(cx, cy, r, a0, a1) { super(); Object.assign(this, { cx, cy, r, a0, a1 }); }
-  getPoint(t, alvo = new THREE.Vector3()) {
-    const a = this.a0 + (this.a1 - this.a0) * t;
-    return alvo.set(this.cx + Math.cos(a) * this.r, this.cy + Math.sin(a) * this.r, 0);
-  }
-}
-const P3 = (x, y) => new THREE.Vector3(x, y, 0);
+const XC = 3.2;              // eixo do corpo
+const CORPO_L = 1.7;         // largura do corpo (x)
+const CORPO_P = 1.5;         // profundidade do corpo e da bica (z)
+const CORPO_TOPO = 4.25;
+const X_SAIDA = -0.55;       // boca da bica cascata (de onde sai a lâmina)
+const AREJ_Y = 3.7;          // altura da boca
+const LARG_LAMINA = 0.6;     // meia largura da lâmina na boca
+// trajetória da lâmina: sai de lado, faz a curva e cai quase reta
+const G_LAMINA = 30, VX_LAMINA = 3.4, TAU_LAMINA = 0.34;
+const tDeY = (y) => Math.sqrt((2 * Math.max(0, AREJ_Y - y)) / G_LAMINA);
+const xDaLamina = (y) => -VX_LAMINA * TAU_LAMINA * (1 - Math.exp(-tDeY(y) / TAU_LAMINA));
+// caixa da torneira (para enquadrar): da curva da água até o fundo do corpo e o alto da alavanca
+const CAIXA = { esq: X_SAIDA - VX_LAMINA * TAU_LAMINA - 0.3, dir: XC + CORPO_L / 2 + 0.2, topo: 5.6 };
 
 // ---------- ambiente: a cozinha do fundo, mais janelas de luz para o cromo brilhar ----------
 function ambiente(texCozinha) {
@@ -48,6 +42,18 @@ function ambiente(texCozinha) {
   luz(6, 22, 0xffc98f, 24, 6, 10, -Math.PI / 2.2, 0, 3.5); // pendente quente à direita
   luz(40, 8, 0x9bbbe0, 0, -16, 14, 0, -Math.PI / 3, 1.6); // bancada clara embaixo
   luz(4, 60, 0xe8eef5, 6, 0, 40, Math.PI, 0, 1.3);       // atrás da câmera: filete vertical, corpo não fica preto
+  // faces chatas do cromo refletem o que está atrás da câmera e dos lados: rebatedores grandes e suaves
+  const rebatedor = (w, h, x, y, z, ry, cima, baixo, forca) => {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+    const gc = c.getContext('2d'); const gr = gc.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, cima); gr.addColorStop(1, baixo); gc.fillStyle = gr; gc.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }); mat.color.multiplyScalar(forca);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; cena.add(m);
+  };
+  rebatedor(60, 40, -10, 6, 34, Math.PI, '#ffffff', '#3a4654', 1.25);   // atrás da câmera, à esquerda
+  rebatedor(50, 40, 34, 4, 8, -Math.PI / 2, '#dfe7f0', '#28313b', 0.9); // lado direito
+  luz(2.5, 50, 0xffffff, 14, 2, 36, Math.PI, 0, 4);       // filete forte: risco vertical nas faces
   return cena;
 }
 
@@ -101,7 +107,7 @@ float snoise(vec3 v){
 
 function materialAgua() {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: {
       uTempo: { value: 0 }, uTopo: { value: AREJ_Y }, uFrente: { value: AREJ_Y }, uSolto: { value: 0 },
       uClaro: { value: -999 },
@@ -110,27 +116,40 @@ function materialAgua() {
     vertexShader: /* glsl */`
       ${RUIDO}
       uniform float uTempo, uTopo, uFrente, uSolto;
-      varying vec3 vN, vPos, vLocal;
-      varying float vY;
+      varying vec3 vN, vPos;
+      varying vec4 vLocal;     // x: posição na largura, y: caminho percorrido, z: onda, w: lado (frente/verso)
+      varying float vY, vFolha;
+      const float G = ${G_LAMINA.toFixed(1)}, VX = ${VX_LAMINA.toFixed(2)}, TAU = ${TAU_LAMINA.toFixed(2)}, Y0 = ${AREJ_Y.toFixed(2)};
       void main(){
-        vec3 p = position;                 // cilindro de raio 1, y de 0 (em cima) a -1 (embaixo)
-        float y = mix(uTopo, uFrente, -p.y);
-        float queda = max(0., ${AREJ_Y.toFixed(2)} - y);   // quanto essa água já caiu
-        // o jato acelera e afina ao cair; fica mais irregular lá embaixo
-        float r = ${R_JATO.toFixed(2)} * (0.74 + 0.26 * exp(-queda * 0.22));
-        float ang = atan(p.z, p.x);
-        float on = snoise(vec3(cos(ang) * 1.3, sin(ang) * 1.3, queda * 0.7 - uTempo * 7.));
-        r *= 1. + on * (0.05 + 0.1 * smoothstep(8., 40., queda)) * smoothstep(0., 2.5, queda);
-        // pontas arredondadas: a frente que desce e, com a torneira fechada, o fim do jato
-        r *= sqrt(smoothstep(0., 0.5, y - uFrente));
-        r *= mix(1., sqrt(smoothstep(0., 0.7, uTopo - y)), uSolto);
-        // o jato todo ondula de leve, a onda desce com a água
-        vec2 bal = vec2(snoise(vec3(queda * 0.08 - uTempo * 1.4, 1.7, 0.)), snoise(vec3(queda * 0.08 - uTempo * 1.4, 5.3, 0.)));
-        bal *= 0.1 * smoothstep(1., 12., queda);
-        vec3 pos = vec3(p.x * r + bal.x, y, p.z * r + bal.y);
-        vLocal = vec3(ang, queda, on);
-        vY = y;
-        vN = normalize(normalMatrix * vec3(p.x, 0., p.z));
+        vec3 p = position;                 // cilindro de raio 1, y de 0 (na boca) a -1 (embaixo)
+        float u = -p.y;
+        float y = mix(uTopo, uFrente, pow(u, 2.6));   // mais vértices perto da boca, onde a lâmina curva
+        float q = max(0., Y0 - y);         // quanto essa água já caiu
+        float t = sqrt(2. * q / G);        // há quanto tempo saiu da boca
+        // centro da lâmina e direção do movimento (sai de lado, a gravidade puxa para baixo)
+        vec2 c = vec2(-VX * TAU * (1. - exp(-t / TAU)), Y0 - 0.5 * G * t * t);
+        vec2 T = normalize(vec2(-VX * exp(-t / TAU), -G * t - 1e-4));
+        vec2 N = vec2(-T.y, T.x);
+        // lâmina larga e fina na boca; a tensão da água fecha a lâmina numa coluna mais abaixo
+        float k1 = smoothstep(0.0, 0.9, t);
+        float onda = snoise(vec3(p.z * 1.6, p.x * 0.6, q * 0.35 - uTempo * 6.));
+        float rz = mix(${LARG_LAMINA.toFixed(2)}, 0.23, k1) * (1. + onda * 0.05 * k1);
+        float rx = mix(0.028, 0.17, k1) * (1. + onda * (0.06 + 0.12 * smoothstep(6., 40., q)));
+        // pontas arredondadas: a frente que desce e, com a torneira fechada, o fim da água
+        float ponta = sqrt(smoothstep(0., 0.5, y - uFrente)) * mix(1., sqrt(smoothstep(0., 0.6, uTopo - y)), uSolto);
+        rx *= ponta; rz *= mix(1., ponta, 0.6);
+        // a coluna ondula de leve lá embaixo, a onda desce com a água
+        vec2 bal = vec2(snoise(vec3(q * 0.06 - uTempo * 1.2, 1.7, 0.)), snoise(vec3(q * 0.06 - uTempo * 1.2, 5.3, 0.)));
+        bal *= 0.12 * smoothstep(2., 14., q);
+        // as bordas da lâmina ficam um pouco mais grossas (como na água de verdade)
+        float borda = smoothstep(0.75, 1., abs(p.z)) * (1. - k1);
+        float esp = rx * (1. + borda * 1.4);
+        vec3 pos = vec3(c.x + N.x * p.x * esp + bal.x, c.y + N.y * p.x * esp, p.z * rz + bal.y);
+        vec3 nrm = vec3(N * (p.x / max(esp, 1e-3)), p.z / max(rz, 1e-3));
+        vLocal = vec4(p.z * rz, t * VX + q, onda, p.x);
+        vFolha = 1. - k1;
+        vY = c.y;
+        vN = normalize(normalMatrix * normalize(nrm));
         vec4 mv = modelViewMatrix * vec4(pos, 1.);
         vPos = mv.xyz;
         gl_Position = projectionMatrix * mv;
@@ -139,86 +158,98 @@ function materialAgua() {
       ${RUIDO}
       uniform float uTempo, uClaro;
       uniform vec3 uLuz;
-      varying vec3 vN, vPos, vLocal;
-      varying float vY;
+      varying vec3 vN, vPos;
+      varying vec4 vLocal;
+      varying float vY, vFolha;
       void main(){
         vec3 n = normalize(vN);
         vec3 v = normalize(-vPos);
+        if (dot(n, v) < 0.) n = -n;
         float ndv = abs(dot(n, v));
-        float ang = vLocal.x, q = vLocal.y;
-        // riscos verticais longos que correm para baixo (bolhas de ar alongadas)
-        float vel = 4.2 + q * 0.06;
-        float riscos = snoise(vec3(cos(ang) * 4., sin(ang) * 4., q * 0.3 - uTempo * vel));
-        float fino = snoise(vec3(cos(ang) * 11., sin(ang) * 11., q * 0.8 - uTempo * vel * 2.1));
-        float brancura = smoothstep(0.05, 0.85, 0.5 + riscos * 0.45 + fino * 0.3);
-        brancura = mix(brancura, 1., exp(-q * 1.1) * 0.6);   // sai mais branca do arejador
+        float lx = vLocal.x, s = vLocal.y;
+        // riscos que correm com a água: finos e longos (ar preso), mais fortes lá embaixo
+        float vel = 4.5 + s * 0.05;
+        float riscos = snoise(vec3(lx * 7., vLocal.w * 1.3, s * 0.32 - uTempo * vel));
+        float fino = snoise(vec3(lx * 19., vLocal.w * 2.1, s * 0.9 - uTempo * vel * 2.2));
+        float brancura = smoothstep(0.1, 0.9, 0.45 + riscos * 0.45 + fino * 0.28);
+        brancura *= mix(1., 0.35, vFolha);                     // na boca a lâmina é limpa, de vidro
+        float aresta = smoothstep(0.82, 1.0, abs(lx) / max(${LARG_LAMINA.toFixed(2)} * (0.4 + 0.6 * vFolha), 0.2)) * vFolha;
         vec3 h = normalize(uLuz + v);
-        float esp = pow(max(dot(n, h), 0.), 90.) * 2.2 + pow(max(dot(n, h), 0.), 12.) * 0.25;
+        float esp = pow(max(dot(n, h), 0.), 120.) * 2.6 + pow(max(dot(n, h), 0.), 14.) * 0.3;
         vec3 h2 = normalize(normalize(vec3(-0.8, 0.3, 0.5)) + v);
-        float esp2 = pow(max(dot(n, h2), 0.), 50.) * 0.9;
-        float borda = pow(1. - ndv, 4.);
+        float esp2 = pow(max(dot(n, h2), 0.), 60.) * 1.1;
+        // reflexo do ambiente na lâmina: céu claro em cima, cozinha escura embaixo
+        vec3 r = reflect(-v, n);
+        vec3 ceu = mix(vec3(0.12, 0.16, 0.22), vec3(0.85, 0.9, 0.97), smoothstep(-0.2, 0.6, r.y));
+        float fres = 0.04 + 0.96 * pow(1. - ndv, 5.);
+        float borda = pow(1. - ndv, 3.);
         // sobre fundo escuro: água clara e brilhante
-        vec3 corEsc = mix(vec3(0.36, 0.5, 0.64), vec3(1.0), brancura) * (0.6 + 0.4 * ndv)
-          + vec3(1.) * esp + vec3(0.75, 0.86, 1.) * esp2 + vec3(0.9, 0.96, 1.) * borda * 1.3;
-        float aEsc = 0.16 + brancura * 0.62 + borda * 0.7 + esp * 0.5;
+        vec3 corEsc = mix(vec3(0.42, 0.56, 0.68), vec3(1.0), brancura) * (0.55 + 0.45 * ndv)
+          + ceu * fres * 1.2 + vec3(1.) * esp + vec3(0.75, 0.86, 1.) * esp2 + vec3(0.9, 0.96, 1.) * (borda + aresta) * 1.1;
+        float aEsc = 0.12 + brancura * 0.6 + borda * 0.6 + fres * 0.4 + esp * 0.5 + aresta * 0.5;
         // sobre fundo claro (a página embaixo da abertura): a borda escurece, como água em cima de louça
         vec3 corCla = mix(vec3(0.5, 0.64, 0.76), vec3(0.94, 0.97, 1.0), brancura) * (0.75 + 0.25 * ndv)
           + vec3(1.) * esp - vec3(0.42, 0.34, 0.26) * borda;
-        float aCla = 0.18 + brancura * 0.42 + borda * 0.75 + esp * 0.5;
+        float aCla = 0.16 + brancura * 0.42 + borda * 0.75 + esp * 0.5;
         float claro = smoothstep(uClaro + 0.15, uClaro - 0.15, vY);
-        gl_FragColor = vec4(mix(corEsc, corCla, claro), clamp(mix(aEsc, aCla, claro), 0., 0.96));
+        gl_FragColor = vec4(mix(corEsc, corCla, claro), clamp(mix(aEsc, aCla, claro), 0., 0.95));
         #include <colorspace_fragment>
       }`,
   });
 }
 
 // ---------- torneira ----------
+// caixa com cantos arredondados (retângulo arredondado na planta, chanfro em cima e embaixo)
+function caixaArred(larg, alt, prof, raio, chanfro) {
+  const f = new THREE.Shape();
+  const x = larg / 2 - raio - chanfro, z = prof / 2 - raio - chanfro;
+  f.moveTo(-x, -z - raio);
+  f.lineTo(x, -z - raio); f.absarc(x, -z, raio, -Math.PI / 2, 0);
+  f.lineTo(x + raio, z); f.absarc(x, z, raio, 0, Math.PI / 2);
+  f.lineTo(-x, z + raio); f.absarc(-x, z, raio, Math.PI / 2, Math.PI);
+  f.lineTo(-x - raio, -z); f.absarc(-x, -z, raio, Math.PI, Math.PI * 1.5);
+  const geo = new THREE.ExtrudeGeometry(f, { depth: alt - chanfro * 2, bevelEnabled: true, bevelThickness: chanfro, bevelSize: chanfro, bevelSegments: 5, curveSegments: 10 });
+  geo.rotateX(-Math.PI / 2);                  // extrusão vira altura (y)
+  geo.translate(0, chanfro, 0);               // de 0 a alt
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function montarTorneira(m) {
   const g = new THREE.Group();
+  const frente = XC - CORPO_L / 2;            // face do corpo de onde sai a bica
 
-  // corpo: cilindro com chanfro no alto e o cartucho (onde fica a alavanca) um pouco mais fino
-  const pc = [V2(0, -40), V2(R_CORPO, -40), V2(R_CORPO, 3.0), V2(R_CORPO - 0.05, 3.06), V2(0.93, 3.08), V2(0.9, 3.12), V2(0.9, 3.86)];
-  for (let k = 1; k <= 8; k++) { const a = (k / 8) * Math.PI / 2; pc.push(V2(0.72 + 0.18 * Math.cos(a), 3.86 + 0.18 * Math.sin(a))); }
-  pc.push(V2(0, 4.04));
-  const corpo = new THREE.Mesh(new THREE.LatheGeometry(pc, 96), m.cromo);
-  corpo.position.x = XC; g.add(corpo);
-  // friso fino separando o cartucho
-  const friso = new THREE.Mesh(new THREE.TorusGeometry(0.905, 0.018, 8, 96), m.escuro);
-  friso.rotation.x = Math.PI / 2; friso.position.set(XC, 3.13, 0); g.add(friso);
-  // anel giratório de onde sai a bica
-  const pa = [V2(R_CORPO, 1.0), V2(1.08, 1.04), V2(1.11, 1.12), V2(1.11, 1.88), V2(1.08, 1.96), V2(R_CORPO, 2.0)];
-  const anel = new THREE.Mesh(new THREE.LatheGeometry(pa, 96), m.cromo);
-  anel.position.x = XC; g.add(anel);
+  // corpo: bloco reto, alto, cantos levemente arredondados (desce até sair da abertura)
+  const corpo = new THREE.Mesh(caixaArred(CORPO_L, CORPO_TOPO + 40, CORPO_P, 0.16, 0.06), m.cromo);
+  corpo.position.set(XC, -40, 0); g.add(corpo);
 
-  // bica: sai de lado, sobe reta, faz o arco e desce até o arejador
-  const caminho = new THREE.CurvePath();
-  caminho.add(new THREE.LineCurve3(P3(XC, 1.5), P3(2.7, 1.5)));
-  caminho.add(new ArcoXY(2.7, 2.4, 0.9, -Math.PI / 2, -Math.PI));
-  caminho.add(new THREE.LineCurve3(P3(1.8, 2.4), P3(1.8, 5.2)));
-  caminho.add(new ArcoXY(0.25, 5.2, 1.55, 0, Math.PI));
-  caminho.add(new THREE.LineCurve3(P3(X_SAIDA, 5.2), P3(X_SAIDA, SAIDA_Y)));
-  const bica = new THREE.Mesh(new THREE.TubeGeometry(caminho, 400, R_BICA, 64, false), m.cromo);
-  g.add(bica);
+  // bica cascata: chapa chata que sai do corpo, um pouco mais fina na ponta
+  const perfil = new THREE.Shape();
+  perfil.moveTo(frente + 0.1, 3.38);
+  perfil.lineTo(X_SAIDA + 0.6, 3.62);
+  perfil.quadraticCurveTo(X_SAIDA + 0.05, 3.66, X_SAIDA, 3.74);   // lábio que solta a água
+  perfil.lineTo(X_SAIDA - 0.02, 3.9);
+  perfil.quadraticCurveTo(X_SAIDA, 3.98, X_SAIDA + 0.12, 3.99);
+  perfil.lineTo(frente + 0.1, 4.08);
+  perfil.lineTo(frente + 0.1, 3.38);
+  const geoBica = new THREE.ExtrudeGeometry(perfil, { depth: CORPO_P - 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 5, curveSegments: 16 });
+  geoBica.translate(0, 0, -(CORPO_P - 0.12) / 2);
+  g.add(new THREE.Mesh(geoBica, m.cromo));
+  // fenda escura embaixo da ponta, de onde sai a lâmina
+  const fenda = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, CORPO_P - 0.3), m.escuro);
+  fenda.position.set(X_SAIDA + 0.34, 3.63, 0); fenda.rotation.z = -0.07; g.add(fenda);
 
-  // arejador: um pouco mais largo que o tubo, com friso escovado e colmeia embaixo
-  const ar = [V2(0.38, AREJ_Y + 0.03), V2(0.44, AREJ_Y), V2(0.48, AREJ_Y + 0.04), V2(0.49, AREJ_Y + 0.1), V2(0.49, AREJ_Y + 0.42), V2(0.46, AREJ_Y + 0.5), V2(R_BICA - 0.01, SAIDA_Y + 0.04)];
-  const arej = new THREE.Mesh(new THREE.LatheGeometry(ar, 72), m.cromo);
-  arej.position.x = X_SAIDA; g.add(arej);
-  const esc = new THREE.Mesh(new THREE.CylinderGeometry(0.495, 0.495, 0.14, 72, 1, true), m.fosco);
-  esc.position.set(X_SAIDA, AREJ_Y + 0.26, 0); g.add(esc);
-  const tela = new THREE.Mesh(new THREE.CircleGeometry(0.38, 48), m.colmeia);
-  tela.rotation.x = Math.PI / 2; tela.position.set(X_SAIDA, AREJ_Y + 0.035, 0); g.add(tela);
-
-  // alavanca em cima (monocomando): base redonda e a haste achatada que levanta para abrir
+  // alavanca em cima: base quadrada e a placa que levanta para abrir
   const alavanca = new THREE.Group();
-  alavanca.position.set(XC, 4.0, 0);
-  const base = new THREE.Mesh(new THREE.LatheGeometry([V2(0, 0), V2(0.6, 0), V2(0.62, 0.04), V2(0.62, 0.3), V2(0.56, 0.4), V2(0, 0.42)], 64), m.cromo);
+  alavanca.position.set(XC + 0.15, CORPO_TOPO, 0);
+  const base = new THREE.Mesh(caixaArred(1.05, 0.36, 1.05, 0.1, 0.04), m.cromo);
   alavanca.add(base);
-  const forma = new THREE.Shape();
-  forma.moveTo(0, -0.2); forma.lineTo(3.0, -0.12); forma.quadraticCurveTo(3.18, 0, 3.0, 0.12); forma.lineTo(0, 0.2); forma.lineTo(0, -0.2);
-  const haste = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.07, bevelSegments: 6, curveSegments: 16 }), m.cromo);
-  haste.geometry.translate(0, 0, -0.18);
-  const braco = new THREE.Group(); braco.position.y = 0.3; braco.add(haste);
+  const pescoco = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.28, 32), m.cromo);
+  pescoco.position.y = 0.48; alavanca.add(pescoco);
+  const braco = new THREE.Group(); braco.position.set(0.25, 0.62, 0);
+  const placa = new THREE.Mesh(caixaArred(1.25, 0.42, 0.95, 0.08, 0.05), m.cromo);
+  placa.geometry.translate(-0.55, -0.21, 0);
+  braco.add(placa);
   alavanca.add(braco);
   g.add(alavanca);
 
@@ -234,16 +265,15 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.localClippingEnabled = true;
 
+  let rodando = false, tempo = 0, ultimo = performance.now();
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
   cena.environment = pmrem.fromScene(ambiente(null), 0.04).texture;
   cena.environmentIntensity = 1.25;
-  new THREE.TextureLoader().load(fundoUrl, (t) => {
-    t.colorSpace = THREE.SRGBColorSpace;
-    cena.environment = pmrem.fromScene(ambiente(t), 0.04).texture;
-    pedir();
-  });
+  // só mostra a torneira quando o reflexo da cozinha já está pronto e o primeiro quadro foi desenhado
+  let ambientePronto = false, avisar;
+  const pronto = new Promise((r) => { avisar = r; });
   const chave = new THREE.DirectionalLight(0xfff3e0, 1.4); chave.position.set(6, 9, 8);
   const recorte = new THREE.DirectionalLight(0x9fc4ff, 1.6); recorte.position.set(-8, 3, -6);
   cena.add(chave, recorte);
@@ -266,7 +296,7 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
   const N_GOTAS = toque ? 40 : 80;
   const gotas = new THREE.InstancedMesh(
     new THREE.SphereGeometry(1, 12, 8),
-    new THREE.MeshBasicMaterial({ color: 0xd8ebff, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0xd8ebff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }),
     N_GOTAS,
   );
   gotas.frustumCulled = false; gotas.renderOrder = 3;
@@ -280,7 +310,6 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
   let aberta = true, fluxo = 1;
   let topo = AREJ_Y, frente = AREJ_Y, velTopo = 0, velFrente = 0, fundoLocal = -40, claroLocal = -999;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  let rodando = false, tempo = 0, ultimo = performance.now();
   const gotasEst = Array.from({ length: N_GOTAS }, () => ({ x: 0, y: -1e4, z: 0, vx: 0, vy: 0, vz: 0, r: 0 }));
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pV = new THREE.Vector3();
 
@@ -320,11 +349,11 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
 
   function novaGota(gt) {
     const ang = Math.random() * Math.PI * 2;
-    gt.x = Math.cos(ang) * R_JATO * 0.8; gt.z = Math.sin(ang) * R_JATO * 0.8;
-    gt.y = lerp(topo - 1, Math.max(frente, fundoLocal), Math.random());
+    gt.y = lerp(topo - 2, Math.max(frente, fundoLocal), Math.random() ** 1.5);
+    gt.x = xDaLamina(gt.y) + Math.cos(ang) * 0.18; gt.z = Math.sin(ang) * 0.22;
     gt.vx = Math.cos(ang) * (0.3 + Math.random() * 0.9); gt.vz = Math.sin(ang) * (0.3 + Math.random() * 0.9);
     gt.vy = -8 - Math.random() * 5;
-    gt.r = 0.02 + Math.random() ** 3 * 0.06;
+    gt.r = 0.012 + Math.random() ** 4 * 0.035;
   }
 
   function quadro(agora) {
@@ -340,8 +369,8 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
     fluxo += ((aberta ? 1 : 0) - fluxo) * (reduzirMovimento ? 1 : Math.min(1, dt * 8));
 
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
-    pose.rotation.set(0.1 + mouse.sy * 0.04, -0.38 + mouse.sx * 0.18, 0);
-    braco.rotation.z = lerp(0.02, 0.34, fluxo);
+    pose.rotation.set(0.12 + mouse.sy * 0.04, 0.62 + mouse.sx * 0.14, 0);   // bica virada para a frente: a lâmina aparece larga
+    braco.rotation.z = lerp(0.0, -0.32, fluxo);   // a frente da placa sobe para abrir
 
     // gravidade em unidades do mundo: o jato atravessa a tela em menos de um segundo
     const gr = vh * k * 3.2;
@@ -355,6 +384,8 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
     } else {
       velTopo = Math.max(velTopo, vh * k * 0.6) + gr * dt;
       topo -= velTopo * dt;
+      // água que já ficou acima da tela não volta a aparecer: só cai o que se vê
+      topo = Math.min(topo, pxY(-vh * 0.15) - pose.position.y);
       frente = fundoLocal;   // a ponta de baixo já saiu da tela
     }
     const u = agua.material.uniforms;
@@ -368,7 +399,7 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
         gt.vy -= gr * 0.5 * dt; gt.x += gt.vx * dt; gt.z += gt.vz * dt; gt.y += gt.vy * dt;
         if ((gt.y < fundoLocal || gt.y > topo) && aberta && frente <= fundoLocal + 0.01) novaGota(gt);
       }
-      const ativa = gt.y < topo - 1 && gt.y > frente && gt.y > fundoLocal;
+      const ativa = gt.y < topo - 2 && gt.y > frente && gt.y > fundoLocal;
       s.setScalar(ativa ? gt.r : 0); pV.set(X_SAIDA + gt.x, gt.y, gt.z);
       gotas.setMatrixAt(i, m4.compose(pV, q, s));
     });
@@ -377,6 +408,7 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
     const torneiraNaTela = r.bottom > 0;
     canvas.style.visibility = torneiraNaTela || aguaNaTela ? 'visible' : 'hidden';
     if (torneiraNaTela || aguaNaTela) renderer.render(cena, camera);
+    if (ambientePronto && avisar) { avisar(); avisar = null; }
     const continuar = !reduzirMovimento && (torneiraNaTela || aguaNaTela);
     if (continuar) requestAnimationFrame(quadro); else rodando = false;
   }
@@ -389,8 +421,15 @@ export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento
   window.addEventListener('scroll', pedir, { passive: true });
   window.addEventListener('resize', medir);
   medir();
+  // a foto da cozinha vira o reflexo do cromo (carrega por último: tudo acima já existe)
+  new THREE.TextureLoader().load(fundoUrl, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    cena.environment = pmrem.fromScene(ambiente(t), 0.04).texture;
+    ambientePronto = true; pedir();
+  }, undefined, () => { ambientePronto = true; pedir(); });
 
   return {
+    pronto,
     foto() { renderer.render(cena, camera); return renderer.domElement.toDataURL('image/png'); },
   };
 }
