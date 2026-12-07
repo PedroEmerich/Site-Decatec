@@ -201,13 +201,42 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 }
 .abertura::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background-image: var(--grao); opacity: .06; mix-blend-mode: overlay; }
 .abertura__palco { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.abertura__cartaz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.abertura__cartaz { object-fit: cover; object-position: 70% 40%; transition: opacity .8s ease; }
-/* canvas da torneira e da água: preso à tela, por cima do conteúdo e embaixo do topo e do balão */
-.agua-tela { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
-.agua-tela--pronta { opacity: 1; }
-.js .abertura__cartaz { opacity: 0; }                 /* com JS, espera o 3D ficar pronto */
-.js .abertura--foto:not(.abertura--3d) .abertura__cartaz { opacity: 1; }   /* sem 3D: a foto */
+/* o texto fica por cima, mas só ele pega clique: o resto deixa tocar na torneira */
+.abertura__in { pointer-events: none; }
+.abertura__in > * { pointer-events: auto; }
+
+/* vídeo da torneira: recorte sem a pia cheia de coisas, bordas que somem no fundo da página */
+.torneira {
+  position: absolute; right: 0; bottom: 0; height: 100%; aspect-ratio: 900 / 1020;
+  padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  /* bordas que somem: esquerda e baixo bem suaves, topo e direita curtos (a alavanca fica perto do topo) */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 66%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 26%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 66%, transparent 100%);
+  mask-composite: intersect;
+}
+.torneira__v {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; transition: opacity .22s linear;
+  filter: brightness(.86) contrast(1.06) saturate(.9);   /* casa com a luz da cozinha do fundo */
+}
+.torneira__v--ativo { opacity: 1; }
+/* um véu azul por cima junta o vídeo ao fundo da página */
+.torneira::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 55% 40%, rgba(8, 26, 43, 0) 45%, rgba(8, 26, 43, .5) 100%),
+    linear-gradient(180deg, rgba(8, 26, 43, 0) 55%, rgba(8, 26, 43, .55));
+}
+.torneira__dica {
+  position: absolute; left: 50%; bottom: 12%; z-index: 1; transform: translate(-50%, 6px);
+  padding: .45rem .9rem; border-radius: 999px; white-space: nowrap;
+  font-size: .8125rem; font-weight: 650; color: var(--branco);
+  background: rgba(8, 26, 43, .55); border: 1px solid rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity .3s ease, transform .3s ease;
+}
+.torneira:hover .torneira__dica, .torneira:focus-visible .torneira__dica { opacity: 1; transform: translate(-50%, 0); }
+.torneira:focus-visible { outline: 3px solid var(--latao-claro); outline-offset: -6px; }
 .abertura__in {
   position: relative; z-index: 4; width: 100%; max-width: 90rem; margin: 0 auto;
   padding: clamp(2rem, 5vw, 4rem) var(--lateral) clamp(4.5rem, 8vw, 6rem);
@@ -371,6 +400,13 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .estudio--rolagem .estudio__exemplo { display: none; }
   .estudio--rolagem .estudio__nota { display: none; }
   .abertura { align-items: start; }
+  /* celular e tablet: a torneira fica embaixo do texto */
+  .torneira { height: auto; width: min(100%, 34rem); right: 50%; transform: translateX(50%); }
+  .torneira {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0, #000 24%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 90%, transparent 100%), linear-gradient(180deg, transparent 0, #000 24%, #000 80%, transparent 100%);
+  }
+  .torneira__dica { opacity: 1; transform: translate(-50%, 0); bottom: 16%; }
   .abertura::before {
     background: linear-gradient(180deg, rgba(8, 26, 43, .92) 0%, rgba(8, 26, 43, .7) 40%, rgba(8, 26, 43, .05) 62%, rgba(8, 26, 43, .1) 85%, rgba(8, 26, 43, .9) 100%);
   }
@@ -917,6 +953,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   /* abertura: entra embaixo do topo de vidro */
   .abertura { margin-top: calc(var(--topo-h) * -1); min-height: 100svh; align-items: center; }
   .abertura__in { padding-top: calc(var(--topo-h) + 2rem); }
+  .torneira { right: max(1vw, calc((100vw - 90rem) / 2 + 1vw)); bottom: 0; height: min(80%, 52rem); }
 
   /* mande uma foto: texto à esquerda, peça à direita */
   .estudio--rolagem { height: 140svh; }

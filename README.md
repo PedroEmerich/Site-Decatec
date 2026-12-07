@@ -14,31 +14,29 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 |---|---|
 | Fonte | Archivo (variável). Títulos largos e pesados, códigos de peça estreitos. Servida do próprio site, sem Google Fonts. |
 | Cores | Louça `#F4F7F8`, marinho `#0F3553` (da marca), latão `#8A6216` para os códigos, cromo `#B4C0C7` para as linhas. Verde `#15803D` só para WhatsApp. |
-| Destaque | Torneira 3D com água na abertura e a peça que desmonta em "Mande uma foto". Com "reduzir movimento" no sistema, tudo fica parado. |
+| Destaque | Vídeo da torneira que liga e fecha na abertura e a peça que desmonta em "Mande uma foto". Com "reduzir movimento" no sistema, tudo fica parado. |
 | Layout | Alinhado à esquerda. Peças em cards. Fundos com fotos desfocadas. |
 
-## Abertura: torneira 3D com água
+## Abertura: vídeo da torneira
 
-A abertura mostra um **misturador monocomando de bica cascata** (corpo quadrado, bica chata e
-alavanca em cima, como os de lavatório de hoje), cromado, sobre uma cozinha desfocada.
-A água sai pela boca em **lâmina** larga e transparente, faz a curva e se fecha numa coluna ao cair.
-Com o mouse, a torneira inclina de leve.
+A abertura mostra um **misturador de bica cascata** filmado (vídeo enviado pelo cliente),
+sobre a foto desfocada da cozinha que já é o fundo do site.
 
-- **Sem troca de imagem na frente da pessoa**: a torneira 3D começa a carregar junto com a página
-  e só aparece (com um esmaecer) quando o primeiro quadro, já com o reflexo, está pronto. A foto
-  só aparece se não houver WebGL ou se o 3D demorar mais de 10 s.
-
-- **A água não para na abertura**: ela é desenhada numa camada presa à tela (`canvas.agua-tela`,
-  sem cliques) e cai pela página inteira, por cima de "Comprar peça / Chamar técnico", até sair
-  por baixo da tela. No fundo claro, a água muda de cor para continuar visível.
-- A torneira fica cortada na borda de baixo da abertura, como se saísse dela.
-- Ao rolar mais de um terço da abertura, a alavanca fecha: o jato se solta da bica e o resto da
-  água cai para fora da tela. Voltando ao topo, a torneira abre de novo.
-- Modelo em código (`assets/js/torneira3d.js`): corpo quadrado com cantos arredondados, bica
-  cascata com lábio e fenda, alavanca em placa. O cromo reflete a foto da cozinha, rebatedores
-  e faixas de luz. A lâmina é um sombreador próprio (riscos de ar, reflexo, borda mais grossa).
-- Sem WebGL: aparece a foto da torneira (`assets/img/torneira-3d.webp`). Com "reduzir movimento",
-  tudo fica parado.
+- **Três trechos curtos** em `assets/video/`: `abrir.mp4` (a água começa a cair), `ligada.mp4`
+  (laço sem emenda, água correndo) e `fechar.mp4` (o `abrir` ao contrário). No celular
+  (tela < 700 px) entram as versões `-m`, mais leves.
+- Ao carregar, a torneira **liga sozinha** e fica ligada. **Clicar nela fecha**; clicar de novo
+  abre. Se clicar no meio do movimento, ele volta do ponto onde estava, sem salto.
+- O último quadro de cada trecho é igual ao primeiro do próximo, e a troca só acontece depois
+  que o próximo vídeo já está tocando. Assim não pisca.
+- Fora da tela, o laço pausa.
+- Com "reduzir movimento": imagem parada da torneira ligada (`torneira-ligada.webp`); o clique
+  troca para a fechada (`torneira-fechada.webp`).
+- **Como os trechos foram feitos (ffmpeg)**: só a parte sem a mão (a partir de 3,9 s); a câmera
+  foi travada (`vidstab`, modo tripé); recorte que deixa de fora a garrafa, as flores e a janela;
+  limpeza de ruído (`hqdn3d`), nitidez (`unsharp`) e cor mais fria para combinar com o site.
+- As bordas do vídeo somem no fundo do site com máscara de gradiente (CSS), então o fundo
+  original do vídeo não aparece.
 
 ## "Mande uma foto" com a peça 3D
 
@@ -67,7 +65,7 @@ arquivos em `assets/img/fundos/` com o mesmo nome.
 
 ## Seções da página
 
-1. Abertura (torneira 3D). 2. Duas portas (comprar peça / chamar técnico).
+1. Abertura (vídeo da torneira). 2. Duas portas (comprar peça / chamar técnico).
 3. **Qual é o problema?**: abas por sintoma, com a peça que costuma resolver, "Comprar" e "Chamar técnico para isso".
    No computador, a lista de problemas acompanha a rolagem até o fim do cartão da direita.
 4. **Peças mais procuradas** em cards (sem busca nem filtro: isso fica no catálogo completo).
@@ -129,8 +127,8 @@ assets/img/catalogo/  fotos do catálogo
 ferramentas/          gerador do catálogo e dos fundos
 assets/js/site.js     escolha da loja (WhatsApp/telefone), abas de problema
 assets/js/carrinho.js carrinho de peças (não salvo) e mensagem do WhatsApp
-assets/js/abertura.js liga a torneira 3D e a água (fecha ao rolar)
-assets/js/torneira3d.js modelo 3D da torneira e da água
+assets/js/abertura.js liga/fecha o vídeo da torneira
+assets/video/         trechos da torneira (abrir, ligada, fechar) e imagens paradas
 assets/js/estudio.js  liga o scroll à peça 3D de "Mande uma foto"
 assets/js/peca3d.js   modelo 3D da peça
 assets/img/fundos/    fotos desfocadas de fundo
