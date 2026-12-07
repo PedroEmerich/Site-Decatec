@@ -17,12 +17,30 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 | Destaque | Desenho de um reparo de válvula que se abre peça por peça ao carregar. É o único movimento automático. Ele não roda se a pessoa pediu menos movimento no sistema. |
 | Layout | Alinhado à esquerda. Peças em lista tipo tabela de peças, não em grade de cards. |
 
+## Abertura 3D
+
+A abertura mostra o **reparo do acionador da válvula Hydra Luxo/Master (cód. 4336004)** em 3D.
+Ao rolar, a peça desmonta em ordem (o parafuso sai girando, como numa desmontagem de verdade)
+e cada parte ganha uma etiqueta. Com o mouse, a peça inclina; arrastando, gira no próprio eixo.
+
+- Modelo feito em código (`assets/js/peca3d.js`) a partir da foto da peça: quase tudo é peça de torno.
+  Materiais: aço inox, latão, plástico de engenharia e borracha.
+- Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
+- Sem WebGL, sem JavaScript ou com "reduzir movimento" no sistema: aparece a foto do modelo aberto
+  (`assets/img/acionador-3d-aberto.webp`) e a página rola normal.
+- No celular a peça fica na diagonal e aparece uma etiqueta por vez.
+- Para trocar as fotos de reserva, gere de novo a partir do modelo (montado e aberto, 1200×700, fundo transparente).
+
 ## Arquivos
 
 ```
 index.html
 assets/css/site.css
 assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
+assets/js/estudio.js  liga o scroll à peça 3D
+assets/js/peca3d.js   modelo 3D da peça
+assets/js/efeitos.js  anel do cursor, foto da peça na lista, linha de "Como funciona"
+assets/vendor/        Three.js
 assets/fonts/         Archivo
 assets/img/           logo, fotos das peças (do site atual), og.png, favicon
 404.html              página de erro com saída para início e WhatsApp

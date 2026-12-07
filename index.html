@@ -67,59 +67,48 @@
 
 <main id="conteudo">
 
-  <!-- Abertura -->
-  <section class="hero" aria-labelledby="hero-titulo">
-    <div class="hero__texto">
-      <h1 id="hero-titulo">Peças originais e conserto Deca e Hydra</h1>
-      <p class="hero__sub">Somos Serviço Autorizado há mais de 24 anos. Vendemos a peça certa e consertamos na sua casa ou empresa.</p>
-      <div class="hero__acoes">
-        <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="abertura">Falar no WhatsApp</button>
-        <a class="link-forte" href="#pecas">Buscar peça</a>
+  <!-- Abertura: a peça desmonta conforme a pessoa rola -->
+  <section class="estudio" id="inicio" aria-labelledby="hero-titulo">
+    <div class="estudio__fixo">
+      <div class="estudio__texto">
+        <div class="estudio__passo estudio__passo--1">
+          <h1 id="hero-titulo">Peças originais e conserto Deca e Hydra</h1>
+          <p class="estudio__sub">Somos Serviço Autorizado há mais de 24 anos. Vendemos a peça certa e consertamos na sua casa ou empresa.</p>
+          <div class="estudio__acoes">
+            <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="abertura">Falar no WhatsApp</button>
+            <a class="link-claro" href="#pecas">Buscar peça</a>
+          </div>
+        </div>
+        <div class="estudio__passo estudio__passo--2">
+          <p class="estudio__cod">cód. 4336004</p>
+          <h2 class="estudio__nome">Reparo do acionador da válvula Hydra Luxo e Master</h2>
+          <p class="estudio__sub">São 8 partes: parafuso inox, guia, mola, bucha de latão, êmbolo, corpo e dois anéis de vedação. Se o botão da descarga não volta ou vaza água por ele, o problema costuma estar aqui.</p>
+          <div class="estudio__acoes">
+            <button class="btn btn--zap" type="button" data-contato="zap" data-origem="abertura-peca" data-peca="Reparo do acionador Hydra Luxo 2520 / Master 2530 — código 4336004">Pedir preço desta peça</button>
+            <a class="link-claro" href="#pecas">Ver outras peças</a>
+          </div>
+        </div>
       </div>
+
+      <div class="estudio__palco" id="palco">
+        <img class="estudio__cartaz" src="assets/img/acionador-3d-aberto.webp" width="1200" height="700" alt="Reparo do acionador da válvula Hydra, código 4336004: parafuso inox, mola, bucha de latão, corpo branco e anéis de vedação.">
+        <canvas class="estudio__canvas" aria-hidden="true"></canvas>
+        <div class="estudio__rotulos" aria-hidden="true">
+          <span class="rotulo rotulo--cima" data-parte="parafuso"><b>Parafuso inox</b></span>
+          <span class="rotulo" data-parte="guia"><b>Guia</b></span>
+          <span class="rotulo rotulo--cima rotulo--longe" data-parte="mola"><b>Mola de retorno</b></span>
+          <span class="rotulo rotulo--longe" data-parte="bucha"><b>Bucha de latão</b></span>
+          <span class="rotulo rotulo--cima" data-parte="embolo"><b>Êmbolo</b></span>
+          <span class="rotulo" data-parte="anel1"><b>Anel de vedação</b></span>
+          <span class="rotulo rotulo--cima rotulo--longe" data-parte="corpo"><b>Corpo</b></span>
+          <span class="rotulo" data-parte="anel2"><b>Anel de vedação</b></span>
+        </div>
+        <p class="estudio__dica" aria-hidden="true"><span class="estudio__dica-rolar">Role para desmontar</span><span class="estudio__dica-girar">Arraste para girar</span></p>
+      </div>
+
+      <div class="estudio__trilho" aria-hidden="true"><i></i></div>
+      <p class="estudio__nota">Modelo 3D feito a partir da peça original. Cores e medidas aproximadas.</p>
     </div>
-
-    <figure class="hero__desenho">
-      <svg viewBox="0 0 520 560" role="img" aria-labelledby="desenho-titulo">
-        <title id="desenho-titulo">Desenho de um reparo de válvula de descarga separado em seis partes: acionador, haste, mola, pistão, vedante e sede.</title>
-        <line class="eixo" x1="200" y1="20" x2="200" y2="540"/>
-        <g class="p p1">
-          <path class="peca" d="M130 52 v26 a70 14 0 0 0 140 0 v-26"/>
-          <ellipse class="peca peca--topo" cx="200" cy="52" rx="70" ry="14"/>
-          <ellipse class="traco" cx="200" cy="52" rx="34" ry="6.5"/>
-        </g>
-        <g class="p p2">
-          <rect class="peca peca--latao" x="193" y="112" width="14" height="140"/>
-          <ellipse class="peca peca--latao" cx="200" cy="112" rx="7" ry="2.5"/>
-        </g>
-        <g class="p p3">
-          <polyline class="mola" points="200,150 230,158 170,170 230,182 170,194 230,206 170,218 230,230 200,238"/>
-        </g>
-        <g class="p p4">
-          <path class="peca" d="M150 282 v46 a50 11 0 0 0 100 0 v-46"/>
-          <ellipse class="peca peca--topo" cx="200" cy="282" rx="50" ry="11"/>
-          <path class="traco" d="M150 298 a50 11 0 0 0 100 0 M150 312 a50 11 0 0 0 100 0"/>
-        </g>
-        <g class="p p5">
-          <ellipse class="peca peca--escura" cx="200" cy="378" rx="56" ry="12"/>
-          <ellipse class="furo" cx="200" cy="377" rx="20" ry="4.5"/>
-        </g>
-        <g class="p p6">
-          <path class="peca peca--latao" d="M162 436 v52 a38 9 0 0 0 76 0 v-52"/>
-          <ellipse class="peca peca--latao" cx="200" cy="436" rx="76" ry="16"/>
-          <ellipse class="traco" cx="200" cy="434" rx="38" ry="8"/>
-        </g>
-
-        <g class="rotulos">
-          <g class="r r1"><path d="M272 62 H330"/><text x="338" y="58" class="r__nome">Acionador</text><text x="338" y="78" class="r__desc">o botão na parede</text></g>
-          <g class="r r2"><path d="M209 132 L250 120 H330"/><text x="338" y="116" class="r__nome">Haste</text><text x="338" y="136" class="r__desc">liga o botão ao pistão</text></g>
-          <g class="r r3"><path d="M232 196 H330"/><text x="338" y="192" class="r__nome">Mola</text><text x="338" y="212" class="r__desc">faz o pistão voltar</text></g>
-          <g class="r r4"><path d="M252 304 H330"/><text x="338" y="300" class="r__nome">Pistão</text><text x="338" y="320" class="r__desc">abre e fecha a água</text></g>
-          <g class="r r5"><path d="M258 378 H330"/><text x="338" y="374" class="r__nome">Vedante</text><text x="338" y="394" class="r__desc">segura o vazamento</text></g>
-          <g class="r r6"><path d="M278 440 L300 458 H330"/><text x="338" y="454" class="r__nome">Sede</text><text x="338" y="474" class="r__desc">onde o vedante encosta</text></g>
-        </g>
-      </svg>
-      <figcaption>Reparo de válvula de descarga, aberto peça por peça. Desenho ilustrativo. Vendemos cada parte separada ou o reparo completo.</figcaption>
-    </figure>
   </section>
 
   <!-- Duas portas -->
@@ -369,5 +358,7 @@
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/efeitos.js" defer></script>
+<script type="module" src="assets/js/estudio.js"></script>
 </body>
 </html>
