@@ -61,7 +61,7 @@
       <a href="#empresas">Para empresas</a>
       <a href="#lojas">Lojas</a>
     </nav>
-    <button class="btn btn--zap topo__zap" type="button" data-contato="zap">Falar no WhatsApp</button>
+    <button class="btn btn--zap topo__zap" type="button" data-contato="zap" data-origem="topo">Falar no WhatsApp</button>
   </div>
 </header>
 
@@ -73,7 +73,7 @@
       <h1 id="hero-titulo">Peças originais e conserto Deca e Hydra</h1>
       <p class="hero__sub">Somos Serviço Autorizado há mais de 24 anos. Vendemos a peça certa e consertamos na sua casa ou empresa.</p>
       <div class="hero__acoes">
-        <button class="btn btn--zap btn--grande" type="button" data-contato="zap">Falar no WhatsApp</button>
+        <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="abertura">Falar no WhatsApp</button>
         <a class="link-forte" href="#pecas">Buscar peça</a>
       </div>
     </div>
@@ -147,7 +147,7 @@
       <li><a href="https://www.decatec.com.br/produto/sifoes-cozinha-e-lavatorio"><span>Sifão ou ralo com problema</span><i aria-hidden="true"></i><b>Ver peças</b></a></li>
       <li><a href="https://www.decatec.com.br/produto/caixa-acoplada-deca"><span>Caixa acoplada com defeito</span><i aria-hidden="true"></i><b>Ver peças</b></a></li>
     </ul>
-    <p class="problemas__foto">Não sabe qual é a sua peça? <button class="link-forte" type="button" data-contato="zap" data-msg="Olá! Vim pelo site. Não sei qual é a minha peça. Posso mandar uma foto?">Mande uma foto pelo WhatsApp</button> que a gente identifica.</p>
+    <p class="problemas__foto">Não sabe qual é a sua peça? <button class="link-forte" type="button" data-contato="zap" data-direto data-origem="foto" data-msg="Olá! Vim pelo site. Não sei qual é a minha peça. Posso mandar uma foto?">Mande uma foto pelo WhatsApp</button> que a gente identifica.</p>
   </section>
 
   <!-- Peças -->
@@ -163,7 +163,7 @@
     </div>
 
     <p class="sr" id="busca-status" role="status" aria-live="polite"></p>
-    <ol class="lista" id="lista">
+    <ol class="lista lista--curta" id="lista">
       <li class="item" data-busca="reparo valvula hydra unificado 2511 2515 2516 2517 vce vcr lisa descarga">
         <img src="assets/img/reparo-hydra-4686874.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo para válvula Hydra 2511, 2515, 2516 e 2517</h3><p>Modelos VCE, VCR e Lisa. Baixa pressão, 1½".</p></div>
@@ -194,19 +194,19 @@
         <span class="item__cod">4688224</span><span class="item__marca">Deca</span>
         <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ¾ — código 4688224">Pedir preço<span class="sr"> de Reparo MVS para registro de pressão Deca 1416 ¾</span></button>
       </li>
-      <li class="item" data-busca="reparo mvs registro pressao deca 1416 1/2">
+      <li class="item" data-mais data-busca="reparo mvs registro pressao deca 1416 1/2">
         <img src="assets/img/reparo-mvs-4688204.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para registro de pressão Deca 1416</h3><p>Bitola ½".</p></div>
         <span class="item__cod">4688204</span><span class="item__marca">Deca</span>
         <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ½ — código 4688204">Pedir preço<span class="sr"> de Reparo MVS para registro de pressão Deca 1416 ½</span></button>
       </li>
-      <li class="item" data-busca="vedante mvs ii registro pressao deca">
+      <li class="item" data-mais data-busca="vedante mvs ii registro pressao deca">
         <img src="assets/img/vedante-4152084.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Vedante MVS II para registro de pressão</h3><p>Bitolas ½" e ¾".</p></div>
         <span class="item__cod">4152084</span><span class="item__marca">Deca</span>
         <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Vedante MVS II para registro de pressão — código 4152084">Pedir preço<span class="sr"> de Vedante MVS II para registro de pressão</span></button>
       </li>
-      <li class="item" data-busca="reparo mvs torneira misturador deca 1256 c44 c50 c53">
+      <li class="item" data-mais data-busca="reparo mvs torneira misturador deca 1256 c44 c50 c53">
         <img src="assets/img/reparo-misturador-4688124.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para misturador Deca 1256/8</h3><p>Modelos C44, C50 e C53.</p></div>
         <span class="item__cod">4688124</span><span class="item__marca">Deca</span>
@@ -238,9 +238,11 @@
       </li>
     </ol>
 
+    <button class="btn btn--linha mais" type="button" id="mais" aria-controls="lista" aria-expanded="false">Mostrar mais 3 peças</button>
+
     <div class="vazio" id="vazio" hidden>
       <p><strong>Não achamos essa peça na lista.</strong> Confira o código ou mande uma foto pelo WhatsApp que a gente ajuda.</p>
-      <button class="btn btn--zap" type="button" data-contato="zap" id="vazio-zap">Perguntar no WhatsApp</button>
+      <button class="btn btn--zap" type="button" data-contato="zap" data-direto data-origem="busca-vazia" id="vazio-zap">Perguntar no WhatsApp</button>
     </div>
 
     <p class="pecas__pe">Preço sob consulta. Respondemos no WhatsApp em horário comercial. <a class="link-forte" href="https://www.decatec.com.br/produto/basicos-residenciais">Ver todas as peças</a></p>
@@ -249,25 +251,22 @@
   <!-- Ficha -->
   <section class="secao ficha" aria-labelledby="ficha-titulo">
     <h2 id="ficha-titulo">Por que comprar com a gente</h2>
-    <dl class="ficha__tabela">
-      <div><dt>Autorização</dt><dd>Serviço Autorizado Deca e Hydra</dd></div>
-      <div><dt>No mercado</dt><dd><span class="ficha__num">24+</span> anos</dd></div>
-      <div><dt>Peças</dt><dd><span class="ficha__num">2.000+</span> itens, todos originais</dd></div>
-      <div><dt>Lojas</dt><dd>Tatuapé, em São Paulo, e Alphaville, em Barueri</dd></div>
-      <div><dt>Envio</dt><dd>Para qualquer cidade do Brasil</dd></div>
-    </dl>
-  </section>
+    <div class="ficha__grade">
+      <dl class="ficha__tabela">
+        <div><dt>No mercado</dt><dd><span class="ficha__num">24+</span> anos</dd></div>
+        <div><dt>Peças</dt><dd><span class="ficha__num">2.000+</span> itens, todos originais</dd></div>
+        <div><dt>Envio</dt><dd>Para qualquer cidade do Brasil</dd></div>
+      </dl>
 
-  <!-- Empresas -->
-  <section class="secao empresas" id="empresas" aria-labelledby="empresas-titulo">
-    <div class="empresas__texto">
-      <h2 id="empresas-titulo">Manutenção para empresas e condomínios</h2>
-      <p>Atendemos hotéis, hospitais, escolas, shoppings, condomínios e revendas. Peça original, técnico treinado e atendimento no pós-venda.</p>
-      <button class="btn btn--marinho" type="button" data-contato="zap" data-msg="Olá! Vim pelo site. Quero um orçamento de manutenção para minha empresa ou condomínio.">Pedir orçamento</button>
+      <div class="empresas" id="empresas">
+        <h3 id="empresas-titulo">Para empresas e condomínios</h3>
+        <p>Manutenção com peça original, técnico treinado e pós-venda para:</p>
+        <ul class="empresas__tipos">
+          <li>Condomínios</li><li>Hotéis e pousadas</li><li>Hospitais e clínicas</li><li>Escolas e faculdades</li><li>Shoppings e lojas</li><li>Revendas e home centers</li>
+        </ul>
+        <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="empresas" data-msg="Olá! Vim pelo site. Quero um orçamento de manutenção para minha empresa ou condomínio.">Pedir orçamento</button>
+      </div>
     </div>
-    <ul class="empresas__tipos" aria-label="Quem atendemos">
-      <li>Condomínios</li><li>Hotéis e pousadas</li><li>Hospitais e clínicas</li><li>Escolas e faculdades</li><li>Shoppings e lojas</li><li>Revendas e home centers</li>
-    </ul>
   </section>
 
   <!-- Como funciona -->
@@ -278,7 +277,7 @@
       <li><h3>A gente agenda</h3><p>Um técnico vai até você no dia combinado.</p></li>
       <li><h3>Problema resolvido</h3><p>Conserto com peça original e garantia.</p></li>
     </ol>
-    <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-msg="Olá! Vim pelo site. Quero agendar uma visita técnica.">Agendar visita</button>
+    <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="visita" data-msg="Olá! Vim pelo site. Quero agendar uma visita técnica.">Agendar visita</button>
   </section>
 
   <!-- Lojas -->
@@ -287,6 +286,8 @@
     <div class="lojas__grade">
       <article class="loja">
         <h3>Tatuapé</h3>
+        <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->
+        <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
         <address>Rua Cantagalo, 1778, Tatuapé<br>São Paulo, SP, 03319-001</address>
         <p class="loja__tel"><a href="tel:+551129418492">(11) 2941-8492</a><br><a href="tel:+551129412340">(11) 2941-2340</a></p>
         <p><a href="mailto:decahydra@decahydra.com">decahydra@decahydra.com</a></p>
@@ -297,6 +298,8 @@
       </article>
       <article class="loja">
         <h3>Alphaville</h3>
+        <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->
+        <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
         <address>Calçada dos Cravos, 116, Centro Comercial<br>Alphaville, Barueri, SP, 06453-053</address>
         <p class="loja__tel"><a href="tel:+551141958226">(11) 4195-8226</a><br><a href="tel:+551141958215">(11) 4195-8215</a></p>
         <p><a href="mailto:decatec@decatec.com.br">decatec@decatec.com.br</a></p>
@@ -346,8 +349,8 @@
 
 <!-- Barra fixa no celular -->
 <aside class="barra" aria-label="Contato rápido">
-  <button class="btn btn--zap" type="button" data-contato="zap">WhatsApp</button>
-  <button class="btn btn--marinho" type="button" data-contato="tel">Ligar</button>
+  <button class="btn btn--zap" type="button" data-contato="zap" data-origem="barra">WhatsApp</button>
+  <button class="btn btn--marinho" type="button" data-contato="tel" data-origem="barra">Ligar</button>
 </aside>
 
 <!-- Escolha da loja -->
@@ -363,6 +366,8 @@
   </form>
 </dialog>
 
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <script src="assets/js/site.js" defer></script>
 </body>
 </html>

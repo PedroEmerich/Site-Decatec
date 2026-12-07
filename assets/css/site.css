@@ -214,7 +214,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* ---------- Seções ---------- */
 .secao { max-width: var(--max); margin: 0 auto; padding: var(--ritmo) var(--lateral) 0; }
-.secao > h2, .pecas__cab h2, .empresas h2 {
+.secao > h2, .pecas__cab h2 {
   font-size: var(--fs-h2); font-stretch: 112%; font-weight: 780;
   color: var(--marinho); letter-spacing: -.01em;
 }
@@ -293,6 +293,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .vazio { margin-top: 1.5rem; padding: 1.25rem; background: var(--branco); border-left: 3px solid var(--latao); max-width: 40rem; }
 .vazio .btn { margin-top: 1rem; }
+.mais { display: none; }
+@media (max-width: 39.99rem) {
+  .lista--curta .item[data-mais] { display: none; }
+  .lista--curta ~ .mais { display: flex; width: 100%; margin-top: 1rem; }
+  .hero__desenho figcaption { display: none; }
+}
 .pecas__pe { margin-top: 1.25rem; color: var(--cinza); font-size: var(--fs-pequeno); }
 .pecas__pe .link-forte { margin-left: .35rem; font-size: var(--fs-corpo); }
 
@@ -310,9 +316,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 
 /* Empresas */
-.empresas { display: grid; gap: 1.75rem; }
-.empresas__texto p { margin: 1rem 0 1.5rem; max-width: 36rem; }
-.empresas__tipos { display: flex; flex-wrap: wrap; gap: .5rem; align-content: start; }
+.ficha__grade { display: grid; gap: 2.5rem; margin-top: 1.5rem; }
+.ficha__grade .ficha__tabela { margin-top: 0; }
+.empresas { border-top: 2px solid var(--marinho); padding-top: 1.25rem; }
+.empresas h3 { font-size: 1.375rem; font-stretch: 110%; font-weight: 760; color: var(--marinho); line-height: 1.15; }
+.empresas p { margin: .6rem 0 1rem; max-width: 36rem; }
+.empresas__tipos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 .empresas__tipos li {
   padding: .45rem .8rem; background: var(--branco);
   border: var(--borda); border-radius: 2px; font-size: var(--fs-pequeno);
@@ -344,6 +353,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .loja h3 { font-size: 1.5rem; font-stretch: 112%; font-weight: 780; color: var(--marinho); }
 .loja address { font-style: normal; margin-top: .75rem; }
 .loja p { margin-top: .75rem; }
+.loja__horario { color: var(--tinta); }
 .loja a[href^="mailto:"] { display: inline-block; padding: .55rem 0; }
 .loja__tel a { display: inline-block; padding: .35rem 0; min-height: 2.75rem; font-weight: 650; font-size: 1.125rem; font-variant-numeric: tabular-nums; text-decoration: none; }
 .loja__tel a:hover { text-decoration: underline; }
@@ -452,7 +462,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   .item__cod { grid-area: cod; }
   .item:hover .item__cod { color: var(--marinho); }
 
-  .empresas { grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }
+  .ficha__grade { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 4rem; align-items: start; }
 
   .passos { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
   .passos li { padding: 3.25rem 0 0; }

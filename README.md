@@ -50,11 +50,37 @@ python3 -m http.server 8000
 
 ## Como funciona
 
-- Todo botão de contato abre uma escolha entre as lojas **Tatuapé** e **Alphaville**.
-  O WhatsApp abre com a mensagem já escrita. "Pedir preço" já leva o nome e o código da peça.
+- **Pedido de peça vai direto para o WhatsApp do Tatuapé**, sem perguntar a loja:
+  "Pedir preço", "Mande uma foto" e "Perguntar no WhatsApp" (busca sem resultado).
+  A mensagem já leva o nome e o código da peça. Para trocar a loja, mude `LOJA_PECAS` em `assets/js/site.js`.
+- Contato geral, visita técnica, orçamento e "Ligar" abrem a escolha entre **Tatuapé** e **Alphaville**.
+- No celular a lista mostra 5 peças e um botão "Mostrar mais 3 peças". Ao buscar, aparecem todas.
 - No celular, uma barra fixa embaixo tem **WhatsApp** e **Ligar**.
 - A busca filtra as 12 peças da página. Se não achar nada, oferece perguntar no WhatsApp.
 - Os links de categoria ainda apontam para a loja atual (`decatec.com.br/produto/...`).
+
+## Horário das lojas
+
+Cada loja tem uma linha de horário pronta e escondida no `index.html`:
+
+```html
+<p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
+```
+
+Troque `[preencher]` pelo horário (ex.: `seg. a sex., 8h às 18h; sáb., 8h às 12h`) e apague `hidden`.
+
+## Medição (Vercel Web Analytics)
+
+1. No painel da Vercel: projeto → **Analytics** → **Enable**. O script `/_vercel/insights/script.js` já está na página.
+2. Visitas e páginas contam no plano grátis. Os eventos abaixo só aparecem no plano **Pro**:
+
+| Evento | Quando | Dados |
+|---|---|---|
+| `WhatsApp` | Clique que abre o WhatsApp | `origem` (abertura, barra, peca, lojas…), `loja` |
+| `Ligar` | Clique num telefone | `origem`, `loja` |
+| `Busca sem resultado` | Busca que não achou peça (ao apertar Enter ou sair do campo) | `termo` |
+
+Não usa cookies. Fora da Vercel (ou no `localhost`) o script não carrega e nada é contado.
 
 ## Falta confirmar com o cliente
 
