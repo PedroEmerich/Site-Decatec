@@ -68,57 +68,23 @@
 
 <main id="conteudo">
 
-  <!-- Abertura: a peça desmonta conforme a pessoa rola -->
-  <section class="estudio" id="inicio" aria-labelledby="hero-titulo">
-    <div class="estudio__fixo">
-      <div class="estudio__texto">
-        <div class="estudio__passo estudio__passo--1">
-          <p class="selo-vivo"><i aria-hidden="true"></i>Serviço Autorizado Deca e Hydra</p>
-          <h1 id="hero-titulo">Peças originais e conserto <span class="brilho">Deca e Hydra</span></h1>
-          <p class="estudio__sub">Há mais de 24 anos vendemos a peça certa para todo o Brasil e consertamos na sua casa ou empresa, em São Paulo e Alphaville.</p>
-          <ul class="estudio__provas">
-            <li><b>24+</b> anos</li>
-            <li><b>2.000+</b> peças originais</li>
-            <li><b>2</b> lojas em SP</li>
-          </ul>
-        </div>
-        <div class="estudio__passo estudio__passo--2">
-          <p class="selo-vivo selo-vivo--latao"><i aria-hidden="true"></i>cód. 4336004 · Hydra</p>
-          <h2 class="estudio__nome">Acionador da válvula Hydra Luxo e Master</h2>
-          <dl class="estudio__ficha">
-            <div><dt>Serve em</dt><dd>Luxo 2520 e Master 2530</dd></div>
-            <div><dt>Bitola</dt><dd>1¼" e 1½"</dd></div>
-            <div><dt>Conjunto</dt><dd>8 partes</dd></div>
-          </dl>
-          <p class="estudio__sub">Botão da descarga duro, que não volta ou que vaza água? O problema costuma estar aqui.</p>
-          <div class="estudio__acoes">
-            <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="abertura-peca" data-peca="Acionador para válvula Hydra Luxo 2520 / Master 2530 — código 4336004">Pedir preço desta peça</button>
-            <a class="link-claro" href="#pecas">Ver outras peças</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="estudio__palco" id="palco">
-        <img class="estudio__cartaz" src="assets/img/acionador-3d-aberto.webp" width="1200" height="700" alt="Acionador da válvula Hydra, código 4336004, desmontado: parafuso inox, guia, mola, bucha de latão, êmbolo, corpo branco e dois anéis de vedação.">
-        <canvas class="estudio__canvas" aria-hidden="true"></canvas>
-        <div class="estudio__rotulos" aria-hidden="true">
-          <span class="rotulo" data-parte="parafuso"><b>Parafuso inox</b></span>
-          <span class="rotulo rotulo--cima" data-parte="guia"><b>Guia</b></span>
-          <span class="rotulo rotulo--cima" data-parte="mola"><b>Mola de retorno</b></span>
-          <span class="rotulo rotulo--longe" data-parte="bucha"><b>Bucha de latão</b></span>
-          <span class="rotulo rotulo--cima rotulo--longe" data-parte="embolo"><b>Êmbolo</b></span>
-          <span class="rotulo rotulo--longe" data-parte="anel1"><b>Anel de vedação</b></span>
-          <span class="rotulo rotulo--cima rotulo--longe" data-parte="corpo"><b>Corpo</b></span>
-          <span class="rotulo" data-parte="anel2"><b>Anel de vedação</b></span>
-        </div>
-      </div>
-
-      <div class="estudio__base" aria-hidden="true">
-        <span class="estudio__dica"><span class="estudio__dica-rolar">Role para desmontar</span><span class="estudio__dica-girar">Arraste a peça para girar</span></span>
-        <span class="estudio__trilho"><i></i></span>
-        <span class="estudio__nota">Modelo ilustrativo</span>
-      </div>
+  <!-- Abertura: torneira 3D com água correndo, sobre uma cozinha desfocada -->
+  <section class="abertura" id="inicio" aria-labelledby="hero-titulo">
+    <div class="abertura__palco" id="palco-torneira" aria-hidden="true">
+      <img class="abertura__cartaz" src="assets/img/torneira-3d.webp" width="1600" height="1000" alt="">
+      <canvas class="abertura__canvas"></canvas>
     </div>
+    <div class="abertura__in">
+      <p class="selo-vivo"><i aria-hidden="true"></i>Serviço Autorizado Deca e Hydra</p>
+      <h1 id="hero-titulo">Peças originais e conserto <span class="brilho">Deca e Hydra</span></h1>
+      <p class="abertura__sub">Há mais de 24 anos vendemos a peça certa para todo o Brasil e consertamos na sua casa ou empresa, em São Paulo e Alphaville.</p>
+      <ul class="abertura__provas">
+        <li><b>24+</b> anos</li>
+        <li><b>2.000+</b> peças originais</li>
+        <li><b>2</b> lojas em SP</li>
+      </ul>
+    </div>
+    <a class="abertura__rolar" href="#problemas"><span>Role para ver</span><i aria-hidden="true"></i></a>
   </section>
 
   <!-- Duas portas -->
@@ -368,6 +334,43 @@
     <p class="pecas__pe">Preço sob consulta, respondido pelo WhatsApp em horário comercial. <a class="link-forte" href="catalogo.html">Ver o catálogo completo</a></p>
   </section>
 
+  <!-- Mande uma foto: a peça desmonta conforme a pessoa rola (o texto fica parado) -->
+  <section class="estudio" id="foto" aria-labelledby="foto-titulo">
+    <div class="estudio__fixo">
+      <div class="estudio__texto">
+        <p class="olho olho--claro">Não sabe o nome da peça?</p>
+        <h2 id="foto-titulo">Mande uma foto. A gente identifica.</h2>
+        <p class="estudio__sub">Tire uma foto da peça ou do lugar onde ela fica e mande pelo balão do WhatsApp, no canto da tela. Respondemos com o código e o preço.</p>
+        <a class="link-claro estudio__link" href="catalogo.html">Ou procure no catálogo completo</a>
+        <div class="estudio__exemplo">
+          <p class="selo-vivo selo-vivo--latao"><i aria-hidden="true"></i>No exemplo: cód. 4336004 · Hydra</p>
+          <p class="estudio__exemplo-nome">Acionador da válvula Hydra Luxo 2520 e Master 2530, aberto em 8 partes.</p>
+        </div>
+      </div>
+
+      <div class="estudio__palco" id="palco">
+        <img class="estudio__cartaz" src="assets/img/acionador-3d-aberto.webp" width="1200" height="700" loading="lazy" alt="Acionador da válvula Hydra, código 4336004, desmontado: parafuso inox, guia, mola, bucha de latão, êmbolo, corpo branco e dois anéis de vedação.">
+        <canvas class="estudio__canvas" aria-hidden="true"></canvas>
+        <div class="estudio__rotulos" aria-hidden="true">
+          <span class="rotulo" data-parte="parafuso"><b>Parafuso inox</b></span>
+          <span class="rotulo rotulo--cima" data-parte="guia"><b>Guia</b></span>
+          <span class="rotulo rotulo--cima" data-parte="mola"><b>Mola de retorno</b></span>
+          <span class="rotulo rotulo--longe" data-parte="bucha"><b>Bucha de latão</b></span>
+          <span class="rotulo rotulo--cima rotulo--longe" data-parte="embolo"><b>Êmbolo</b></span>
+          <span class="rotulo rotulo--longe" data-parte="anel1"><b>Anel de vedação</b></span>
+          <span class="rotulo rotulo--cima rotulo--longe" data-parte="corpo"><b>Corpo</b></span>
+          <span class="rotulo" data-parte="anel2"><b>Anel de vedação</b></span>
+        </div>
+      </div>
+
+      <div class="estudio__base" aria-hidden="true">
+        <span class="estudio__dica"><span class="estudio__dica-rolar">Role para desmontar</span><span class="estudio__dica-girar">Arraste a peça para girar</span></span>
+        <span class="estudio__trilho"><i></i></span>
+        <span class="estudio__nota">Modelo ilustrativo</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Serviço técnico -->
   <section class="secao tecnico" id="tecnico" aria-labelledby="tecnico-titulo">
     <div class="tecnico__grade">
@@ -431,18 +434,6 @@
     </div>
   </section>
 
-  <!-- Chamada final: foto da peça -->
-  <section class="foto" aria-labelledby="foto-titulo">
-    <div class="foto__in">
-      <div class="foto__texto" data-revela>
-        <p class="olho olho--claro">Não sabe o nome da peça?</p>
-        <h2 id="foto-titulo">Mande uma foto. A gente identifica.</h2>
-        <p>Tire uma foto da peça ou do lugar onde ela fica e mande pelo balão do WhatsApp, no canto da tela. Respondemos com o código e o preço.</p>
-        <a class="link-claro foto__link" href="catalogo.html">Ou procure no catálogo completo</a>
-      </div>
-      <img class="foto__peca" src="assets/img/acionador-3d-aberto.webp" width="1200" height="700" loading="lazy" alt="">
-    </div>
-  </section>
 </main>
 
 <footer class="rodape">
@@ -507,6 +498,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/efeitos.js" defer></script>
+<script type="module" src="assets/js/abertura.js"></script>
 <script type="module" src="assets/js/estudio.js"></script>
 </body>
 </html>

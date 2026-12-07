@@ -223,7 +223,7 @@ function clamp(x, a = 0, b = 1) { return Math.min(b, Math.max(a, x)); }
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // parte do scroll da seção que a peça leva para abrir por inteiro
-export const FIM_DESMONTE = 0.5;
+export const FIM_DESMONTE = 0.7;
 
 export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovimento }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -308,7 +308,7 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   const tmp = new THREE.Vector3();
   function quadro(agora) {
     // amortece entrada
-    progressoSuave += (progresso - progressoSuave) * (reduzirMovimento ? 1 : 0.16);
+    progressoSuave += (progresso - progressoSuave) * (reduzirMovimento ? 1 : 0.2);
     mouse.sx += (mouse.x - mouse.sx) * 0.08;
     mouse.sy += (mouse.y - mouse.sy) * 0.08;
     if (!arrastando) {
@@ -361,7 +361,9 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
       const x = (tmp.x * 0.5 + 0.5) * r.width, y = (-tmp.y * 0.5 + 0.5) * r.height;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       // a etiqueta não sai da tela: só o texto desliza, o ponto fica na peça
-      el.style.setProperty('--dx', (Math.min(Math.max(x, 70), r.width - 70) - x).toFixed(1) + 'px');
+      if (!el._meia) el._meia = (el.firstElementChild.offsetWidth || 140) / 2 + 10; // metade da etiqueta + folga
+      const visivelD = Math.min(r.width, window.innerWidth - r.left); // a borda da tela, se o palco passar dela
+      el.style.setProperty('--dx', (Math.min(Math.max(x, el._meia), visivelD - el._meia) - x).toFixed(1) + 'px');
       const alvo = umaPorVez ? (pecas.indexOf(p) === ativa ? 1 : 0) : mostrar;
       const atual = parseFloat(el.style.opacity || 0);
       el.style.opacity = (umaPorVez ? atual + (alvo - atual) * 0.2 : alvo).toFixed(3);
