@@ -36,7 +36,7 @@
   --raio-g: 20px;
   --lateral: clamp(1.25rem, 4vw, 3rem);
   --max: 78rem;
-  --ritmo: clamp(4.5rem, 2.5rem + 7vw, 9rem);
+  --ritmo: clamp(4rem, 2rem + 5.5vw, 7rem);
   --t: 200ms cubic-bezier(.2, .7, .2, 1);
   --mola: cubic-bezier(.2, .7, .2, 1);
   --sombra-card: 0 1px 2px rgba(15, 53, 83, .06), 0 18px 40px -24px rgba(15, 53, 83, .32);
@@ -191,10 +191,11 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 }
 .abertura::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background-image: var(--grao); opacity: .06; mix-blend-mode: overlay; }
 .abertura__palco { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.abertura__cartaz, .abertura__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.abertura__cartaz { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .abertura__cartaz { object-fit: cover; object-position: 70% 40%; transition: opacity .8s ease; }
-.abertura__canvas { opacity: 0; transition: opacity .8s ease; }
-.abertura--3d .abertura__canvas { opacity: 1; }
+/* canvas da torneira e da água: preso à tela, por cima do conteúdo e embaixo do topo e do balão */
+.agua-tela { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+.agua-tela--pronta { opacity: 1; }
 .abertura--3d .abertura__cartaz { opacity: 0; }
 .abertura__in {
   position: relative; z-index: 4; width: 100%; max-width: 90rem; margin: 0 auto;
@@ -214,16 +215,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .abertura__provas li { padding-right: 1.25rem; margin-right: 1.25rem; border-right: 1px solid rgba(255, 255, 255, .14); line-height: 1.3; }
 .abertura__provas li:last-child { border: 0; margin: 0; padding: 0; }
 .abertura__provas b { display: block; font-size: 1.5rem; font-stretch: 120%; font-weight: 800; color: var(--branco); letter-spacing: -.02em; }
-.abertura__rolar {
-  position: absolute; z-index: 4; left: 50%; bottom: 1.25rem; transform: translateX(-50%);
-  display: grid; justify-items: center; gap: .4rem; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--claro); text-decoration: none;
-}
-.abertura__rolar i { width: 1.4rem; height: 2.2rem; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .5); position: relative; }
-.abertura__rolar i::after { content: ""; position: absolute; left: 50%; top: .4rem; width: 3px; height: .45rem; margin-left: -1.5px; border-radius: 3px; background: var(--branco); }
-@media (prefers-reduced-motion: no-preference) {
-  .abertura__rolar i::after { animation: rolar 1.8s ease-in-out infinite; }
-}
-@keyframes rolar { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(.8rem); opacity: 0; } }
 .abertura :focus-visible { outline-color: var(--latao-claro); }
 
 /* =========================================================
@@ -316,29 +307,25 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* etiquetas de vidro presas às peças */
 .estudio__rotulos { position: absolute; inset: 0; pointer-events: none; }
 .rotulo { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
-.rotulo::before {
-  content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--latao-claro); box-shadow: 0 0 0 4px rgba(230, 207, 154, .18);
+.rotulo::before { /* ponto na peça */
+  content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; z-index: 1;
+  background: var(--latao-claro); box-shadow: 0 0 0 4px rgba(230, 207, 154, .2), 0 0 10px rgba(230, 207, 154, .6);
 }
-.rotulo::after {
-  content: ""; position: absolute; left: 0; top: 6px; width: 1px; height: 38px;
-  background: linear-gradient(rgba(230, 207, 154, .9), rgba(230, 207, 154, .1));
+.rotulo__linha { /* linha reta do ponto até a etiqueta */
+  position: absolute; left: 0; top: -.5px; height: 1px; width: var(--len, 40px);
+  transform-origin: 0 50%; transform: rotate(var(--ang, 0rad));
+  background: linear-gradient(90deg, rgba(230, 207, 154, .95), rgba(230, 207, 154, .35));
 }
-.rotulo--cima::after { top: auto; bottom: 6px; background: linear-gradient(rgba(230, 207, 154, .1), rgba(230, 207, 154, .9)); }
 .rotulo b {
-  position: absolute; left: 0; top: 44px; transform: translateX(calc(-50% + var(--dx, 0px)));
+  position: absolute; left: 0; top: 0; transform: translate(calc(var(--bx, 0px) - 50%), calc(var(--by, 0px) - 50%));
   white-space: nowrap; font-weight: 600; font-size: .8125rem; font-stretch: 88%; letter-spacing: .01em;
   padding: .32rem .7rem; border-radius: 8px; color: var(--branco);
-  background: rgba(255, 255, 255, .09);
-  border: 1px solid rgba(255, 255, 255, .22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 24px rgba(0, 0, 0, .25);
+  background: rgba(10, 28, 46, .55);
+  border: 1px solid rgba(230, 207, 154, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .3);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   backdrop-filter: blur(12px) saturate(150%);
 }
-.rotulo--cima b { top: auto; bottom: 44px; }
-.rotulo--longe::after { height: 78px; }
-.rotulo--longe b { top: 84px; }
-.rotulo--longe.rotulo--cima b { top: auto; bottom: 84px; }
 
 /* base: dica, trilho de progresso e nota */
 .estudio__base { display: none; }
@@ -383,7 +370,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .abertura__sub { font-size: .9375rem; }
   .abertura__provas { margin-top: 1.25rem; padding-top: 1rem; }
   .abertura__provas b { font-size: 1.25rem; }
-  .abertura__rolar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* =========================================================
@@ -680,17 +666,15 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .loja > :not(.loja__cab) { margin-left: 1.5rem; margin-right: 1.5rem; }
 /* cabeçalho tipo mapa: ruas em grade e o ponto da loja */
 .loja__cab {
-  position: relative; padding: 4.5rem 1.5rem 1.25rem; color: var(--branco); overflow: hidden;
-  background:
-    linear-gradient(115deg, transparent 47%, rgba(255, 255, 255, .1) 47.5%, rgba(255, 255, 255, .1) 49%, transparent 49.5%),
-    linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 34px 34px,
-    linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 34px 34px,
-    linear-gradient(160deg, var(--marinho), var(--noite));
+  position: relative; min-height: 13rem; padding: 1.5rem; color: var(--branco); overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background-color: var(--noite); background-size: cover; background-repeat: no-repeat;
 }
-.loja__cab::before {
-  content: ""; position: absolute; right: 2rem; top: 1.5rem; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--latao-claro); box-shadow: 0 0 0 6px rgba(230, 207, 154, .22), 0 0 0 14px rgba(230, 207, 154, .08);
-}
+/* foto da fachada, escurecida só o bastante para o nome ler bem */
+.loja__cab--tatuape { background-image: linear-gradient(180deg, rgba(8, 26, 43, .2) 0%, rgba(8, 26, 43, .45) 50%, rgba(8, 26, 43, .82) 100%), url("../img/lojas/tatuape.webp"); background-position: center 45%; }
+.loja__cab--alphaville { background-image: linear-gradient(180deg, rgba(8, 26, 43, .2) 0%, rgba(8, 26, 43, .45) 50%, rgba(8, 26, 43, .82) 100%), url("../img/lojas/alphaville.webp"); background-position: center 40%; }
+.loja__cab h3, .loja__regiao { text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
+@media (min-width: 60rem) { .loja__cab { min-height: 15rem; } }
 .loja__regiao { font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--latao-claro); }
 .loja h3 { margin-top: .35rem; font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); font-stretch: 118%; font-weight: 800; letter-spacing: -.02em; }
 .loja address { font-style: normal; margin-top: 1.25rem; }
@@ -851,11 +835,11 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   /* mande uma foto: texto à esquerda, peça à direita */
   .estudio--rolagem { height: 140svh; }
   .estudio__fixo {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: 1fr auto;
     column-gap: 2rem; align-items: center;
   }
   .estudio__texto { grid-column: 1; grid-row: 1; }
-  .estudio__palco { grid-column: 2; grid-row: 1; height: 100%; min-height: 26rem; margin-right: calc(var(--lateral) * -1); }
+  .estudio__palco { grid-column: 2; grid-row: 1; height: 100%; min-height: 26rem; }
   .estudio__base { grid-column: 1 / -1; grid-row: 2; }
   .estudio:not(.estudio--rolagem) .estudio__palco { margin: 0; height: auto; min-height: 0; align-self: center; }
   .estudio:not(.estudio--rolagem) .estudio__fixo { padding-block: 3rem; }
@@ -951,3 +935,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 }
 .problemas::before { background-image: linear-gradient(rgba(244, 247, 249, .35), rgba(244, 247, 249, .35)), url("../img/fundos/banheiro.webp"); }
 .lojas::before { background-image: linear-gradient(rgba(244, 247, 249, .45), rgba(244, 247, 249, .45)), url("../img/fundos/loja.webp"); }
+
+/* ritmo entre as partes: a seção escura do meio respira, e a última não cola no rodapé */
+.estudio { margin-top: var(--ritmo); }
+.lojas { padding-bottom: var(--ritmo); }

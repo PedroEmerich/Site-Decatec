@@ -1,7 +1,7 @@
-// Decatec — abertura: torneira gourmet cromada com água correndo, em 3D.
-// Bica alta em arco, corpo com alavanca lateral e arejador. A água é um jato
-// aerado (branco leitoso, com riscos que descem) e gotas soltas que brilham.
-// O cromo reflete a cozinha do fundo. Ao rolar a página, a alavanca fecha e a água para.
+// Decatec — abertura: misturador monocomando cromado (bica alta, alavanca em cima) com água correndo.
+// A torneira fica na abertura, mas a água é desenhada num canvas preso à tela: ela cai pela página
+// inteira, passa por cima das outras partes e sai por baixo da tela. Ao rolar, a alavanca baixa,
+// a água corta e o resto do jato cai para fora. Voltando ao topo, a torneira abre de novo.
 import * as THREE from '../vendor/three.module.min.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -9,20 +9,24 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const V2 = (r, y) => new THREE.Vector2(r, y);
 
 // ---------- medidas (unidades ~ cm) ----------
-const CORPO_X = 4.2;          // eixo do corpo
-const R_CORPO = 0.95;
-const R_BICA = 0.5;
-const ARCO_C = new THREE.Vector2(2.1, 5.0), ARCO_R = 2.1;
-const SAIDA_Y = 3.35;         // fim da bica (antes do arejador)
-const AREJ_Y = 2.82;          // boca do arejador (de onde sai a água)
-const R_JATO = 0.4;
+const XC = 4.0;              // eixo do corpo
+const R_CORPO = 1.0;
+const R_BICA = 0.42;
+const X_SAIDA = -1.3;        // eixo da descida da bica (onde cai a água)
+const SAIDA_Y = 4.3;         // fim do tubo
+const AREJ_Y = 3.78;         // boca do arejador
+const R_JATO = 0.34;
+// caixa da torneira (para enquadrar): da ponta do arejador até a ponta da alavanca
+const CAIXA = { esq: -1.95, dir: 7.4, topo: 7.2 };
 
-class Arco extends THREE.Curve {
+class ArcoXY extends THREE.Curve {
+  constructor(cx, cy, r, a0, a1) { super(); Object.assign(this, { cx, cy, r, a0, a1 }); }
   getPoint(t, alvo = new THREE.Vector3()) {
-    const a = t * Math.PI; // de 0 (direita) a PI (esquerda), passando pelo alto
-    return alvo.set(ARCO_C.x + Math.cos(a) * ARCO_R, ARCO_C.y + Math.sin(a) * ARCO_R, 0);
+    const a = this.a0 + (this.a1 - this.a0) * t;
+    return alvo.set(this.cx + Math.cos(a) * this.r, this.cy + Math.sin(a) * this.r, 0);
   }
 }
+const P3 = (x, y) => new THREE.Vector3(x, y, 0);
 
 // ---------- ambiente: a cozinha do fundo, mais janelas de luz para o cromo brilhar ----------
 function ambiente(texCozinha) {
@@ -68,7 +72,7 @@ function texEscovado() {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 6); return t;
 }
 
-// ---------- água: jato aerado com riscos que descem ----------
+// ---------- água ----------
 const RUIDO = /* glsl */`
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
 vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
@@ -94,34 +98,38 @@ float snoise(vec3 v){
   return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }`;
 
+
 function materialAgua() {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     uniforms: {
-      uTempo: { value: 0 }, uTopo: { value: 0 }, uFundo: { value: -30 },
+      uTempo: { value: 0 }, uTopo: { value: AREJ_Y }, uFrente: { value: AREJ_Y }, uSolto: { value: 0 },
+      uClaro: { value: -999 },
       uLuz: { value: new THREE.Vector3(0.5, 0.8, 0.6).normalize() },
     },
     vertexShader: /* glsl */`
       ${RUIDO}
-      uniform float uTempo, uTopo, uFundo;
+      uniform float uTempo, uTopo, uFrente, uSolto;
       varying vec3 vN, vPos, vLocal;
-      varying float vDesce;
+      varying float vY;
       void main(){
-        vec3 p = position;                 // cilindro de raio 1, y de 0 (boca) a -1
-        float d = -p.y;                    // 0 na boca, 1 no fim
-        float y = mix(uTopo, uFundo, d);
-        float queda = max(0., -y + ${AREJ_Y.toFixed(2)});   // distância desde o arejador
-        // jato afina ao cair e fica levemente irregular (ar misturado)
-        float r = ${R_JATO.toFixed(2)} * (0.86 + 0.14 * exp(-queda * 0.5));
+        vec3 p = position;                 // cilindro de raio 1, y de 0 (em cima) a -1 (embaixo)
+        float y = mix(uTopo, uFrente, -p.y);
+        float queda = max(0., ${AREJ_Y.toFixed(2)} - y);   // quanto essa água já caiu
+        // o jato acelera e afina ao cair; fica mais irregular lá embaixo
+        float r = ${R_JATO.toFixed(2)} * (0.74 + 0.26 * exp(-queda * 0.22));
         float ang = atan(p.z, p.x);
-        float on = snoise(vec3(cos(ang) * 1.3, sin(ang) * 1.3, queda * 0.9 - uTempo * 6.));
-        r *= 1. + on * 0.06 * smoothstep(0., 2.5, queda);
-        // o jato todo balança de leve, a onda desce com a água
-        vec2 bal = vec2(snoise(vec3(queda * 0.12 - uTempo * 1.5, 1.7, 0.)), snoise(vec3(queda * 0.12 - uTempo * 1.5, 5.3, 0.)));
-        bal *= 0.12 * smoothstep(1., 9., queda);
+        float on = snoise(vec3(cos(ang) * 1.3, sin(ang) * 1.3, queda * 0.7 - uTempo * 7.));
+        r *= 1. + on * (0.05 + 0.1 * smoothstep(8., 40., queda)) * smoothstep(0., 2.5, queda);
+        // pontas arredondadas: a frente que desce e, com a torneira fechada, o fim do jato
+        r *= sqrt(smoothstep(0., 0.5, y - uFrente));
+        r *= mix(1., sqrt(smoothstep(0., 0.7, uTopo - y)), uSolto);
+        // o jato todo ondula de leve, a onda desce com a água
+        vec2 bal = vec2(snoise(vec3(queda * 0.08 - uTempo * 1.4, 1.7, 0.)), snoise(vec3(queda * 0.08 - uTempo * 1.4, 5.3, 0.)));
+        bal *= 0.1 * smoothstep(1., 12., queda);
         vec3 pos = vec3(p.x * r + bal.x, y, p.z * r + bal.y);
         vLocal = vec3(ang, queda, on);
-        vDesce = queda;
+        vY = y;
         vN = normalize(normalMatrix * vec3(p.x, 0., p.z));
         vec4 mv = modelViewMatrix * vec4(pos, 1.);
         vPos = mv.xyz;
@@ -129,127 +137,133 @@ function materialAgua() {
       }`,
     fragmentShader: /* glsl */`
       ${RUIDO}
-      uniform float uTempo;
+      uniform float uTempo, uClaro;
       uniform vec3 uLuz;
       varying vec3 vN, vPos, vLocal;
-      varying float vDesce;
+      varying float vY;
       void main(){
         vec3 n = normalize(vN);
         vec3 v = normalize(-vPos);
         float ndv = abs(dot(n, v));
-        float fres = pow(1. - ndv, 2.2);
         float ang = vLocal.x, q = vLocal.y;
         // riscos verticais longos que correm para baixo (bolhas de ar alongadas)
-        float riscos = snoise(vec3(cos(ang) * 4., sin(ang) * 4., q * 0.35 - uTempo * 4.2));
-        float fino = snoise(vec3(cos(ang) * 11., sin(ang) * 11., q * 0.9 - uTempo * 9.));
+        float vel = 4.2 + q * 0.06;
+        float riscos = snoise(vec3(cos(ang) * 4., sin(ang) * 4., q * 0.3 - uTempo * vel));
+        float fino = snoise(vec3(cos(ang) * 11., sin(ang) * 11., q * 0.8 - uTempo * vel * 2.1));
         float brancura = smoothstep(0.05, 0.85, 0.5 + riscos * 0.45 + fino * 0.3);
-        // perto do arejador a água sai mais branca (mais ar)
-        brancura = mix(brancura, 1., exp(-q * 1.2) * 0.6);
-        vec3 corpo = mix(vec3(0.36, 0.5, 0.64), vec3(1.0), brancura);
-        // brilho especular forte (luz de cima à direita) e um reflexo frio do outro lado
+        brancura = mix(brancura, 1., exp(-q * 1.1) * 0.6);   // sai mais branca do arejador
         vec3 h = normalize(uLuz + v);
         float esp = pow(max(dot(n, h), 0.), 90.) * 2.2 + pow(max(dot(n, h), 0.), 12.) * 0.25;
         vec3 h2 = normalize(normalize(vec3(-0.8, 0.3, 0.5)) + v);
         float esp2 = pow(max(dot(n, h2), 0.), 50.) * 0.9;
         float borda = pow(1. - ndv, 4.);
-        vec3 cor = corpo * (0.6 + 0.4 * ndv) + vec3(1.) * esp + vec3(0.75, 0.86, 1.) * esp2 + vec3(0.9, 0.96, 1.) * borda * 1.3;
-        // centro translúcido (vê o fundo), riscos de ar brancos, borda densa e clara
-        float a = 0.16 + brancura * 0.62 + borda * 0.7 + esp * 0.5;
-        a = clamp(a, 0., 0.96);
-        // a ponta de baixo some dentro da página
-        gl_FragColor = vec4(cor, a);
+        // sobre fundo escuro: água clara e brilhante
+        vec3 corEsc = mix(vec3(0.36, 0.5, 0.64), vec3(1.0), brancura) * (0.6 + 0.4 * ndv)
+          + vec3(1.) * esp + vec3(0.75, 0.86, 1.) * esp2 + vec3(0.9, 0.96, 1.) * borda * 1.3;
+        float aEsc = 0.16 + brancura * 0.62 + borda * 0.7 + esp * 0.5;
+        // sobre fundo claro (a página embaixo da abertura): a borda escurece, como água em cima de louça
+        vec3 corCla = mix(vec3(0.5, 0.64, 0.76), vec3(0.94, 0.97, 1.0), brancura) * (0.75 + 0.25 * ndv)
+          + vec3(1.) * esp - vec3(0.42, 0.34, 0.26) * borda;
+        float aCla = 0.18 + brancura * 0.42 + borda * 0.75 + esp * 0.5;
+        float claro = smoothstep(uClaro + 0.15, uClaro - 0.15, vY);
+        gl_FragColor = vec4(mix(corEsc, corCla, claro), clamp(mix(aEsc, aCla, claro), 0., 0.96));
         #include <colorspace_fragment>
       }`,
   });
 }
 
-export function iniciarTorneira3D({ canvas, palco, fundoUrl, reduzirMovimento }) {
+// ---------- torneira ----------
+function montarTorneira(m) {
+  const g = new THREE.Group();
+
+  // corpo: cilindro com chanfro no alto e o cartucho (onde fica a alavanca) um pouco mais fino
+  const pc = [V2(0, -40), V2(R_CORPO, -40), V2(R_CORPO, 3.0), V2(R_CORPO - 0.05, 3.06), V2(0.93, 3.08), V2(0.9, 3.12), V2(0.9, 3.86)];
+  for (let k = 1; k <= 8; k++) { const a = (k / 8) * Math.PI / 2; pc.push(V2(0.72 + 0.18 * Math.cos(a), 3.86 + 0.18 * Math.sin(a))); }
+  pc.push(V2(0, 4.04));
+  const corpo = new THREE.Mesh(new THREE.LatheGeometry(pc, 96), m.cromo);
+  corpo.position.x = XC; g.add(corpo);
+  // friso fino separando o cartucho
+  const friso = new THREE.Mesh(new THREE.TorusGeometry(0.905, 0.018, 8, 96), m.escuro);
+  friso.rotation.x = Math.PI / 2; friso.position.set(XC, 3.13, 0); g.add(friso);
+  // anel giratório de onde sai a bica
+  const pa = [V2(R_CORPO, 1.0), V2(1.08, 1.04), V2(1.11, 1.12), V2(1.11, 1.88), V2(1.08, 1.96), V2(R_CORPO, 2.0)];
+  const anel = new THREE.Mesh(new THREE.LatheGeometry(pa, 96), m.cromo);
+  anel.position.x = XC; g.add(anel);
+
+  // bica: sai de lado, sobe reta, faz o arco e desce até o arejador
+  const caminho = new THREE.CurvePath();
+  caminho.add(new THREE.LineCurve3(P3(XC, 1.5), P3(2.7, 1.5)));
+  caminho.add(new ArcoXY(2.7, 2.4, 0.9, -Math.PI / 2, -Math.PI));
+  caminho.add(new THREE.LineCurve3(P3(1.8, 2.4), P3(1.8, 5.2)));
+  caminho.add(new ArcoXY(0.25, 5.2, 1.55, 0, Math.PI));
+  caminho.add(new THREE.LineCurve3(P3(X_SAIDA, 5.2), P3(X_SAIDA, SAIDA_Y)));
+  const bica = new THREE.Mesh(new THREE.TubeGeometry(caminho, 400, R_BICA, 64, false), m.cromo);
+  g.add(bica);
+
+  // arejador: um pouco mais largo que o tubo, com friso escovado e colmeia embaixo
+  const ar = [V2(0.38, AREJ_Y + 0.03), V2(0.44, AREJ_Y), V2(0.48, AREJ_Y + 0.04), V2(0.49, AREJ_Y + 0.1), V2(0.49, AREJ_Y + 0.42), V2(0.46, AREJ_Y + 0.5), V2(R_BICA - 0.01, SAIDA_Y + 0.04)];
+  const arej = new THREE.Mesh(new THREE.LatheGeometry(ar, 72), m.cromo);
+  arej.position.x = X_SAIDA; g.add(arej);
+  const esc = new THREE.Mesh(new THREE.CylinderGeometry(0.495, 0.495, 0.14, 72, 1, true), m.fosco);
+  esc.position.set(X_SAIDA, AREJ_Y + 0.26, 0); g.add(esc);
+  const tela = new THREE.Mesh(new THREE.CircleGeometry(0.38, 48), m.colmeia);
+  tela.rotation.x = Math.PI / 2; tela.position.set(X_SAIDA, AREJ_Y + 0.035, 0); g.add(tela);
+
+  // alavanca em cima (monocomando): base redonda e a haste achatada que levanta para abrir
+  const alavanca = new THREE.Group();
+  alavanca.position.set(XC, 4.0, 0);
+  const base = new THREE.Mesh(new THREE.LatheGeometry([V2(0, 0), V2(0.6, 0), V2(0.62, 0.04), V2(0.62, 0.3), V2(0.56, 0.4), V2(0, 0.42)], 64), m.cromo);
+  alavanca.add(base);
+  const forma = new THREE.Shape();
+  forma.moveTo(0, -0.2); forma.lineTo(3.0, -0.12); forma.quadraticCurveTo(3.18, 0, 3.0, 0.12); forma.lineTo(0, 0.2); forma.lineTo(0, -0.2);
+  const haste = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.07, bevelSegments: 6, curveSegments: 16 }), m.cromo);
+  haste.geometry.translate(0, 0, -0.18);
+  const braco = new THREE.Group(); braco.position.y = 0.3; braco.add(haste);
+  alavanca.add(braco);
+  g.add(alavanca);
+
+  return { g, braco, materiais: [m.cromo, m.fosco, m.colmeia, m.escuro] };
+}
+
+export function iniciarTorneira3D({ canvas, abertura, fundoUrl, reduzirMovimento }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   const toque = window.matchMedia('(pointer: coarse)').matches;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, toque ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, toque ? 1.5 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true;
 
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
-
-  // reflexo: começa com um estúdio simples e troca pela cozinha quando a foto chegar
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
   cena.environment = pmrem.fromScene(ambiente(null), 0.04).texture;
+  cena.environmentIntensity = 1.25;
   new THREE.TextureLoader().load(fundoUrl, (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     cena.environment = pmrem.fromScene(ambiente(t), 0.04).texture;
     pedir();
   });
-
   const chave = new THREE.DirectionalLight(0xfff3e0, 1.4); chave.position.set(6, 9, 8);
   const recorte = new THREE.DirectionalLight(0x9fc4ff, 1.6); recorte.position.set(-8, 3, -6);
   cena.add(chave, recorte);
-  cena.environmentIntensity = 1.25;
 
-  // ---------- materiais ----------
-  const escovado = texEscovado();
-  const cromo = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.07, clearcoat: 0.6, clearcoatRoughness: 0.05 });
-  const cromoFosco = new THREE.MeshPhysicalMaterial({ color: 0xdde2e6, metalness: 1, roughness: 0.22, roughnessMap: escovado });
-  const colmeia = new THREE.MeshStandardMaterial({ map: texColmeia(), roughness: 0.6, metalness: 0.4 });
+  // a torneira some na borda de baixo da abertura (a água não)
+  const corte = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const mat = {
+    cromo: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.06, clearcoat: 0.6, clearcoatRoughness: 0.05 }),
+    fosco: new THREE.MeshPhysicalMaterial({ color: 0xdde2e6, metalness: 1, roughness: 0.24, roughnessMap: texEscovado() }),
+    colmeia: new THREE.MeshStandardMaterial({ map: texColmeia(), roughness: 0.6, metalness: 0.4 }),
+    escuro: new THREE.MeshStandardMaterial({ color: 0x15191d, roughness: 0.4, metalness: 0.6 }),
+  };
+  const { g: torneira, braco, materiais } = montarTorneira(mat);
+  materiais.forEach((x) => { x.clippingPlanes = [corte]; });
 
-  // ---------- peças ----------
-  const torneira = new THREE.Group();
-
-  // corpo: torneado, com anel de acabamento e ombro arredondado no alto
-  const perfilCorpo = [V2(0, -16), V2(R_CORPO, -16), V2(R_CORPO, -4.3), V2(R_CORPO - 0.06, -4.24), V2(R_CORPO - 0.06, -4.1), V2(R_CORPO + 0.04, -4.02)];
-  perfilCorpo.push(V2(R_CORPO + 0.04, -3.7), V2(R_CORPO, -3.62), V2(R_CORPO, 1.6));
-  for (let k = 1; k <= 12; k++) { const a = (k / 12) * Math.PI / 2; perfilCorpo.push(V2(R_BICA + (R_CORPO - R_BICA) * Math.cos(a), 1.6 + Math.sin(a) * 0.75)); }
-  perfilCorpo.push(V2(0, 2.4));
-  const corpo = new THREE.Mesh(new THREE.LatheGeometry(perfilCorpo, 96), cromo);
-  corpo.position.x = CORPO_X;
-  torneira.add(corpo);
-
-  // bica: sobe, faz o arco e desce até o arejador
-  const caminho = new THREE.CurvePath();
-  caminho.add(new THREE.LineCurve3(new THREE.Vector3(CORPO_X, 1.9, 0), new THREE.Vector3(CORPO_X, ARCO_C.y, 0)));
-  caminho.add(new Arco());
-  caminho.add(new THREE.LineCurve3(new THREE.Vector3(0, ARCO_C.y, 0), new THREE.Vector3(0, SAIDA_Y, 0)));
-  const bica = new THREE.Mesh(new THREE.TubeGeometry(caminho, 320, R_BICA, 64, false), cromo);
-  torneira.add(bica);
-
-  // arejador: anel torneado com friso escovado e colmeia embaixo
-  const perfilArej = [V2(0.45, AREJ_Y + 0.04), V2(0.52, AREJ_Y), V2(0.58, AREJ_Y + 0.06), V2(0.6, AREJ_Y + 0.14), V2(0.6, AREJ_Y + 0.42), V2(0.56, AREJ_Y + 0.5), V2(R_BICA - 0.02, SAIDA_Y + 0.05)];
-  const arej = new THREE.Mesh(new THREE.LatheGeometry(perfilArej, 72), cromo);
-  torneira.add(arej);
-  const friso = new THREE.Mesh(new THREE.CylinderGeometry(0.612, 0.612, 0.16, 72, 1, true), cromoFosco);
-  friso.position.y = AREJ_Y + 0.27;
-  torneira.add(friso);
-  const tela = new THREE.Mesh(new THREE.CircleGeometry(0.45, 48), colmeia);
-  tela.rotation.x = Math.PI / 2; tela.position.y = AREJ_Y + 0.04;
-  torneira.add(tela);
-
-  // alavanca lateral: cubo no corpo + haste afinando, gira para fechar
-  const alavanca = new THREE.Group();
-  alavanca.position.set(CORPO_X + R_CORPO, -0.9, 0);
-  const cubo = new THREE.Mesh(new THREE.LatheGeometry([V2(0, 0), V2(0.56, 0), V2(0.6, 0.05), V2(0.6, 0.42), V2(0.54, 0.5), V2(0, 0.52)], 64), cromo);
-  cubo.rotation.z = -Math.PI / 2; cubo.position.x = -0.12;
-  alavanca.add(cubo);
-  const haste = new THREE.Group();
-  haste.position.x = 0.28;
-  const perfilHaste = [V2(0, 0), V2(0.26, 0)];
-  for (let k = 1; k <= 20; k++) { const t = k / 20; perfilHaste.push(V2(lerp(0.26, 0.15, t), t * 3.4)); }
-  for (let k = 1; k <= 8; k++) { const a = (k / 8) * Math.PI / 2; perfilHaste.push(V2(0.15 * Math.cos(a), 3.4 + Math.sin(a) * 0.15)); }
-  const vara = new THREE.Mesh(new THREE.LatheGeometry(perfilHaste, 48), cromo);
-  vara.scale.z = 0.72; // achatada, como alavanca de verdade
-  haste.add(vara);
-  alavanca.add(haste);
-  torneira.add(alavanca);
-
-  // ---------- água ----------
-  const agua = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 64, 220, true).translate(0, -0.5, 0), materialAgua());
-  agua.frustumCulled = false;
-  agua.renderOrder = 2;
+  // água: jato + gotas, no mesmo grupo da torneira (acompanha a rolagem)
+  const agua = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 64, 480, true).translate(0, -0.5, 0), materialAgua());
+  agua.position.x = X_SAIDA; agua.frustumCulled = false; agua.renderOrder = 2;
   torneira.add(agua);
-
-  // gotas soltas que escapam do jato e brilham
-  const N_GOTAS = toque ? 36 : 70;
+  const N_GOTAS = toque ? 40 : 80;
   const gotas = new THREE.InstancedMesh(
     new THREE.SphereGeometry(1, 12, 8),
     new THREE.MeshBasicMaterial({ color: 0xd8ebff, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }),
@@ -257,98 +271,126 @@ export function iniciarTorneira3D({ canvas, palco, fundoUrl, reduzirMovimento })
   );
   gotas.frustumCulled = false; gotas.renderOrder = 3;
   torneira.add(gotas);
-  const estado = [];
-  const nova = (g, inicial) => {
-    const ang = Math.random() * Math.PI * 2;
-    g.x = Math.cos(ang) * R_JATO * 0.9; g.z = Math.sin(ang) * R_JATO * 0.9;
-    g.y = AREJ_Y - (inicial ? Math.random() * 14 : 1.5 + Math.random() * 3);
-    g.vx = Math.cos(ang) * (0.3 + Math.random() * 0.9); g.vz = Math.sin(ang) * (0.3 + Math.random() * 0.9);
-    g.vy = -6 - Math.random() * 4;
-    g.r = 0.02 + Math.random() ** 3 * 0.06;
-    return g;
-  };
-  for (let i = 0; i < N_GOTAS; i++) estado.push(nova({}, true));
+
+  const pose = new THREE.Group(); pose.add(torneira); cena.add(pose);
+
+  // ---------- estado ----------
+  let k = 0.01;                 // unidades do mundo por pixel
+  let vw = 1, vh = 1;
+  let aberta = true, fluxo = 1;
+  let topo = AREJ_Y, frente = AREJ_Y, velTopo = 0, velFrente = 0, fundoLocal = -40, claroLocal = -999;
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  let rodando = false, tempo = 0, ultimo = performance.now();
+  const gotasEst = Array.from({ length: N_GOTAS }, () => ({ x: 0, y: -1e4, z: 0, vx: 0, vy: 0, vz: 0, r: 0 }));
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pV = new THREE.Vector3();
 
-  // ---------- montagem e câmera ----------
-  const pose = new THREE.Group(); pose.add(torneira);
-  cena.add(pose);
-
-  let fluxo = 1, fluxoAlvo = 1, topoAgua = AREJ_Y, velTopo = 0;
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  let visivel = true, rodando = false, tempo = 0, ultimo = performance.now(), largura = 1, altura = 1;
+  const pxX = (px) => (px - vw / 2) * k, pxY = (py) => (vh / 2 - py) * k;
 
   function medir() {
-    const r = palco.getBoundingClientRect();
-    largura = Math.max(1, r.width); altura = Math.max(1, r.height);
-    renderer.setSize(largura, altura, false);
-    camera.aspect = largura / altura;
-    const retrato = camera.aspect < 0.9;
+    vw = window.innerWidth; vh = window.innerHeight;
+    renderer.setSize(vw, vh, false);
+    camera.aspect = vw / vh;
+    pedir();
+  }
+
+  // enquadra a torneira dentro da caixa da abertura (que sobe com a rolagem)
+  function enquadrar(r) {
+    const retrato = vw / r.height < 0.9 || vw < 640;
+    const alturaVisivel = retrato ? r.height * 0.44 : r.height * 0.6;     // do topo do arco até a borda de baixo
+    const yArco = retrato ? r.height * 0.54 : r.height * 0.24;           // onde fica o alto do arco (px dentro da abertura)
+    // escala: a torneira cabe na altura e na largura reservadas
+    const larguraDisp = retrato ? vw * 0.8 : vw * 0.44;
+    k = Math.max((CAIXA.topo - (AREJ_Y - 3)) / alturaVisivel, (CAIXA.dir - CAIXA.esq) / larguraDisp);
     const meia = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    // a torneira inteira (do arejador à alavanca) precisa caber na largura reservada
-    const larguraTorneira = 9.6;                 // de -1 a 8.6
-    const fracao = retrato ? 0.82 : clamp(0.44 + (1.6 - camera.aspect) * 0.2, 0.4, 0.56);
-    const dLarg = larguraTorneira / (2 * meia * camera.aspect * fracao);
-    const dAlt = 15.5 / (2 * meia);              // arco inteiro na altura, com folga para o topo do site
-    const d = retrato ? dLarg : Math.max(dLarg, dAlt);
-    camera.position.set(0, 0, d);
+    camera.position.set(0, 0, (k * vh) / (2 * meia));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-    const hw = meia * d * camera.aspect, hh = meia * d;
-    // desktop: torneira na metade direita; celular: embaixo, centralizada
-    if (retrato) {
-      // arco começa um pouco abaixo do meio da tela; o texto fica em cima
-      pose.position.set(-(-1 + 8.6) / 2 + 0.3, hh * 0.04 - (ARCO_C.y + ARCO_R + R_BICA), 0);
-    } else {
-      pose.position.set(hw - 8.6 - hw * 0.1, hh * 0.66 - (ARCO_C.y + ARCO_R + R_BICA), 0);
-    }
-    pedir();
+    // posição: arejador à direita do texto (desktop) ou à esquerda, embaixo do texto (celular)
+    const xArej = retrato ? vw * 0.2 : Math.min(vw * 0.6, vw - (CAIXA.dir - X_SAIDA) / k - vw * 0.05);
+    pose.position.set(pxX(xArej) - X_SAIDA, pxY(r.top + yArco) - CAIXA.topo, 0);
+    // corte da torneira na borda de baixo da abertura: plano que passa pela câmera
+    // e pela linha da borda (assim o corte bate com a borda na tela, em qualquer profundidade)
+    const yb = pxY(r.bottom), dz = camera.position.z;
+    corte.normal.set(0, dz, yb).normalize();
+    corte.constant = -dz * yb / Math.hypot(dz, yb);
+    // fim da água: um pouco abaixo da tela; e onde começa a parte clara da página
+    fundoLocal = pxY(vh + 60) - pose.position.y;
+    claroLocal = pxY(r.bottom) - pose.position.y;
+  }
+
+  function novaGota(gt) {
+    const ang = Math.random() * Math.PI * 2;
+    gt.x = Math.cos(ang) * R_JATO * 0.8; gt.z = Math.sin(ang) * R_JATO * 0.8;
+    gt.y = lerp(topo - 1, Math.max(frente, fundoLocal), Math.random());
+    gt.vx = Math.cos(ang) * (0.3 + Math.random() * 0.9); gt.vz = Math.sin(ang) * (0.3 + Math.random() * 0.9);
+    gt.vy = -8 - Math.random() * 5;
+    gt.r = 0.02 + Math.random() ** 3 * 0.06;
   }
 
   function quadro(agora) {
     const dt = Math.min(0.05, (agora - ultimo) / 1000 || 0.016); ultimo = agora;
     if (!reduzirMovimento) tempo += dt;
-    mouse.sx += (mouse.x - mouse.sx) * 0.06; mouse.sy += (mouse.y - mouse.sy) * 0.06;
-    fluxo += (fluxoAlvo - fluxo) * (reduzirMovimento ? 1 : 0.12);
+    const r = abertura.getBoundingClientRect();
+    enquadrar(r);
 
-    pose.rotation.set(0.08 + mouse.sy * 0.05, -0.32 + mouse.sx * 0.22, 0);
-    // alavanca: aberta inclinada para trás; fechada em pé
-    haste.rotation.set(0, 0, lerp(0.05, -0.62, fluxo));
-    alavanca.rotation.x = lerp(0, -0.25, fluxo);
+    // abre ou fecha conforme a rolagem
+    const passou = -r.top / r.height;
+    if (aberta && passou > 0.32) aberta = false;
+    else if (!aberta && passou < 0.2) aberta = true;
+    fluxo += ((aberta ? 1 : 0) - fluxo) * (reduzirMovimento ? 1 : Math.min(1, dt * 8));
 
-    // água: com a torneira fechando, o topo do jato se solta e cai
-    if (fluxo > 0.5) { topoAgua = AREJ_Y; velTopo = 0; } else { velTopo += 40 * dt; topoAgua -= velTopo * dt; }
+    mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
+    pose.rotation.set(0.1 + mouse.sy * 0.04, -0.38 + mouse.sx * 0.18, 0);
+    braco.rotation.z = lerp(0.02, 0.34, fluxo);
+
+    // gravidade em unidades do mundo: o jato atravessa a tela em menos de um segundo
+    const gr = vh * k * 3.2;
+    if (reduzirMovimento) {
+      topo = aberta ? AREJ_Y : fundoLocal; frente = fundoLocal;
+    } else if (aberta) {
+      if (topo < AREJ_Y - 0.01) { topo = AREJ_Y; frente = AREJ_Y; velFrente = vh * k * 0.6; } // reabriu: nova água
+      velTopo = 0;
+      if (frente > fundoLocal) { velFrente += gr * dt; frente = Math.max(fundoLocal, frente - velFrente * dt); }
+      else frente = fundoLocal;
+    } else {
+      velTopo = Math.max(velTopo, vh * k * 0.6) + gr * dt;
+      topo -= velTopo * dt;
+      frente = fundoLocal;   // a ponta de baixo já saiu da tela
+    }
     const u = agua.material.uniforms;
-    u.uTempo.value = tempo; u.uTopo.value = topoAgua; u.uFundo.value = -40;
-    agua.visible = topoAgua > -38;
+    u.uTempo.value = tempo; u.uTopo.value = topo; u.uFrente.value = Math.min(frente, topo - 0.01);
+    u.uSolto.value = topo < AREJ_Y - 0.05 ? 1 : 0; u.uClaro.value = claroLocal;
+    const aguaNaTela = topo > fundoLocal;
+    agua.visible = aguaNaTela;
 
-    estado.forEach((g, i) => {
+    gotasEst.forEach((gt, i) => {
       if (!reduzirMovimento) {
-        g.vy -= 30 * dt; g.x += g.vx * dt; g.z += g.vz * dt; g.y += g.vy * dt;
-        if (g.y < -40 && fluxo > 0.5) nova(g);
+        gt.vy -= gr * 0.5 * dt; gt.x += gt.vx * dt; gt.z += gt.vz * dt; gt.y += gt.vy * dt;
+        if ((gt.y < fundoLocal || gt.y > topo) && aberta && frente <= fundoLocal + 0.01) novaGota(gt);
       }
-      const ativa = g.y < topoAgua - 1.2;
-      s.setScalar(ativa ? g.r : 0); pV.set(g.x, g.y, g.z);
+      const ativa = gt.y < topo - 1 && gt.y > frente && gt.y > fundoLocal;
+      s.setScalar(ativa ? gt.r : 0); pV.set(X_SAIDA + gt.x, gt.y, gt.z);
       gotas.setMatrixAt(i, m4.compose(pV, q, s));
     });
     gotas.instanceMatrix.needsUpdate = true;
 
-    renderer.render(cena, camera);
-    if (visivel && !reduzirMovimento) requestAnimationFrame(quadro); else rodando = false;
+    const torneiraNaTela = r.bottom > 0;
+    canvas.style.visibility = torneiraNaTela || aguaNaTela ? 'visible' : 'hidden';
+    if (torneiraNaTela || aguaNaTela) renderer.render(cena, camera);
+    const continuar = !reduzirMovimento && (torneiraNaTela || aguaNaTela);
+    if (continuar) requestAnimationFrame(quadro); else rodando = false;
   }
-  function pedir() { if (!rodando && visivel) { rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); } }
+  function pedir() { if (!rodando) { rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); } }
 
   window.addEventListener('pointermove', (ev) => {
     mouse.x = (ev.clientX / window.innerWidth) * 2 - 1;
     mouse.y = (ev.clientY / window.innerHeight) * 2 - 1;
   }, { passive: true });
-  new ResizeObserver(medir).observe(palco);
-  new IntersectionObserver(([en]) => { visivel = en.isIntersecting; pedir(); }).observe(palco);
+  window.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', medir);
   medir();
 
   return {
-    // 0 = torneira aberta, 1 = já rolou a abertura toda (fecha)
-    definirProgresso(p) { fluxoAlvo = p > 0.55 ? 0 : 1; if (reduzirMovimento) pedir(); },
     foto() { renderer.render(cena, camera); return renderer.domElement.toDataURL('image/png'); },
   };
 }
