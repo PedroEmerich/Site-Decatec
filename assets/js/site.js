@@ -23,11 +23,13 @@
         a.href = 'tel:' + l.tel;
         a.removeAttribute('target');
         a.querySelector('em').textContent = l.telTxt;
+        a.querySelector('.escolha__aviso').textContent = '';
       } else {
         a.href = 'https://wa.me/' + l.zap + '?text=' + encodeURIComponent(msg);
         a.target = '_blank';
         a.rel = 'noopener';
         a.querySelector('em').textContent = 'WhatsApp';
+        a.querySelector('.escolha__aviso').textContent = ' (abre em nova aba)';
       }
     });
     if (typeof dlg.showModal === 'function') dlg.showModal();
@@ -51,6 +53,8 @@
   const itens = [...document.querySelectorAll('#lista .item')];
   const vazio = document.getElementById('vazio');
   const vazioZap = document.getElementById('vazio-zap');
+  const status = document.getElementById('busca-status');
+  let espera;
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
   itens.forEach((li) => {
@@ -69,6 +73,13 @@
       if (ok) achou++;
     });
     vazio.hidden = achou > 0;
+    // avisa o leitor de tela depois que a pessoa para de digitar
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      status.textContent = !termos.length ? ''
+        : achou === 0 ? 'Nenhuma peça encontrada.'
+        : achou === 1 ? '1 peça encontrada.' : `${achou} peças encontradas.`;
+    }, 500);
     if (!achou) vazioZap.dataset.msg = `Olá! Procuro a peça "${campo.value.trim()}". Vocês têm?`;
   }
 
