@@ -288,6 +288,8 @@
     pm('pm-desc').textContent = desc; pm('pm-desc').hidden = !desc;
     pm('pm-zap').dataset.peca = p.li.querySelector('.btn--card').dataset.peca;
     pm('pm-copiar').hidden = !p.codigo;
+    pm('pm-carrinho').dataset.card = p.li.id;
+    if (window.decatecCarrinho) window.decatecCarrinho.sincronizar();
     pm('pm-aviso').textContent = '';
     modal.showModal();
     medir('Detalhe da peça', { codigo: p.codigo || p.id });

@@ -172,6 +172,16 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   transition: border-color var(--t), color var(--t);
 }
 .topo__nav a:hover { color: var(--branco); border-color: var(--latao-claro); }
+/* botão de destaque no fim do menu: branco com letra azul */
+.topo__catalogo {
+  grid-row: 1; grid-column: 2; justify-self: end; text-decoration: none; white-space: nowrap; font-size: .875rem;
+  color: var(--marinho); background: var(--branco); font-weight: 700;
+  padding: .45rem 1rem; border: 0; border-radius: 999px;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .6);
+  transition: background-color var(--t), transform var(--t), box-shadow var(--t);
+}
+.topo__catalogo:hover { color: var(--marinho); background: #e9f1fa; transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .7); }
+.topo__nav { align-items: center; }
 
 /* =========================================================
    Abertura: torneira 3D com água sobre uma cozinha desfocada
@@ -196,7 +206,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* canvas da torneira e da água: preso à tela, por cima do conteúdo e embaixo do topo e do balão */
 .agua-tela { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
 .agua-tela--pronta { opacity: 1; }
-.abertura--3d .abertura__cartaz { opacity: 0; }
+.js .abertura__cartaz { opacity: 0; }                 /* com JS, espera o 3D ficar pronto */
+.js .abertura--foto:not(.abertura--3d) .abertura__cartaz { opacity: 1; }   /* sem 3D: a foto */
 .abertura__in {
   position: relative; z-index: 4; width: 100%; max-width: 90rem; margin: 0 auto;
   padding: clamp(2rem, 5vw, 4rem) var(--lateral) clamp(4.5rem, 8vw, 6rem);
@@ -301,8 +312,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .estudio__canvas { opacity: 0; transition: opacity .6s ease; display: block; }
 .estudio--3d .estudio__canvas { opacity: 1; }
 .estudio--3d .estudio__cartaz { opacity: 0; }
-.estudio--3d .estudio__palco { cursor: grab; }
-.estudio__palco.arrastando { cursor: grabbing; }
 
 /* etiquetas de vidro presas às peças */
 .estudio__rotulos { position: absolute; inset: 0; pointer-events: none; }
@@ -598,6 +607,81 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .card__spec { margin-bottom: .9rem; }
 .btn--card:hover { background: var(--marinho); color: var(--branco); box-shadow: none; }
 
+/* comprar + ícone do carrinho */
+.card__acoes { margin-top: auto; display: flex; gap: .5rem; }
+.card__acoes .btn--card { margin-top: 0; flex: 1; }
+.card__carrinho {
+  position: relative; z-index: 3; flex: none; width: 2.75rem; min-height: 2.75rem; display: none; place-items: center;
+  border: 0; border-radius: 999px; cursor: pointer; color: var(--marinho);
+  background: var(--louca); box-shadow: inset 0 0 0 1px rgba(15, 53, 83, .2);
+  transition: background-color var(--t), color var(--t), transform .3s var(--mola);
+}
+.js .card__carrinho { display: grid; }
+.card__carrinho:hover { background: var(--marinho); color: var(--branco); }
+.card__carrinho:active { transform: scale(.92); }
+.card__carrinho[aria-pressed="true"] { background: var(--marinho); color: var(--branco); box-shadow: none; }
+.card__carrinho .carrinho-ok, .card__carrinho[aria-pressed="true"] .carrinho-mais { display: none; }
+.card__carrinho[aria-pressed="true"] .carrinho-ok { display: inline; }
+.card__carrinho[aria-pressed="true"] { background: var(--latao-claro); color: var(--noite); }
+
+/* painel do carrinho: canto de baixo, à esquerda do balão do WhatsApp */
+.carrinho {
+  position: fixed; z-index: 39; right: calc(max(1rem, env(safe-area-inset-right)) + 4.6rem);
+  bottom: calc(1rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: .75rem;
+  pointer-events: none;
+}
+.carrinho > * { pointer-events: auto; }
+.carrinho[hidden], .carrinho__painel[hidden] { display: none; }
+.carrinho__botao {
+  height: 3.75rem; display: inline-flex; align-items: center; gap: .6rem; padding: 0 1.15rem 0 1.05rem;
+  border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; color: var(--branco);
+  background: linear-gradient(160deg, var(--marinho-2, #17466b), var(--noite));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 14px 34px -12px rgba(8, 26, 43, .8);
+  transition: transform .35s var(--mola);
+}
+.carrinho__botao:hover { transform: translateY(-2px); }
+.carrinho__qtd {
+  min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; display: grid; place-items: center;
+  background: var(--latao-claro); color: var(--noite); font-size: .875rem; font-variant-numeric: tabular-nums;
+}
+.carrinho--pulo .carrinho__botao { animation: pulo .5s var(--mola); }
+@keyframes pulo { 40% { transform: translateY(-6px) scale(1.06); } }
+.carrinho__painel {
+  width: min(25rem, calc(100vw - 2rem)); max-height: min(34rem, calc(100svh - 7rem)); display: flex; flex-direction: column;
+  border-radius: 20px; color: var(--tinta); overflow: hidden;
+  background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 30px 70px -20px rgba(8, 26, 43, .55);
+  transform-origin: bottom right; animation: abre-carrinho .3s var(--mola);
+}
+@keyframes abre-carrinho { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.carrinho__cab { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1rem .5rem 1.25rem; }
+.carrinho__cab h2 { font-size: 1.125rem; }
+.carrinho__fechar { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: var(--louca); color: var(--marinho); font-size: 1.4rem; cursor: pointer; }
+.carrinho__lista { list-style: none; margin: 0; padding: 0 .75rem; overflow-y: auto; flex: 1; }
+.carrinho__item {
+  display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: .35rem .75rem; align-items: center;
+  padding: .7rem .5rem; border-bottom: var(--linha);
+}
+.carrinho__item img { grid-row: 1 / span 2; width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 10px; background: var(--louca); }
+.carrinho__info { min-width: 0; }
+.carrinho__info b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .875rem; line-height: 1.3; }
+.carrinho__info span { font-size: .8125rem; color: var(--cinza); }
+.carrinho__passo { grid-column: 2; display: inline-flex; align-items: center; justify-self: start; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(15, 53, 83, .2); }
+.carrinho__passo button { width: 2.25rem; height: 2.25rem; border: 0; background: none; color: var(--marinho); font-size: 1.1rem; font-weight: 700; cursor: pointer; border-radius: 50%; }
+.carrinho__passo button:hover { background: var(--louca); }
+.carrinho__passo output { min-width: 1.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.carrinho__tirar { grid-column: 3; grid-row: 1; align-self: start; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; background: none; color: var(--cinza); font-size: 1.25rem; cursor: pointer; }
+.carrinho__tirar:hover { background: var(--louca); color: var(--marinho); }
+.carrinho__pe { padding: .9rem 1.25rem 1.1rem; display: grid; gap: .55rem; border-top: var(--linha); background: rgba(255, 255, 255, .6); }
+.carrinho__total { font-weight: 700; }
+.carrinho__comprar { width: 100%; }
+.carrinho__limpar { justify-self: center; border: 0; background: none; color: var(--cinza); font: inherit; font-size: .875rem; text-decoration: underline; cursor: pointer; padding: .4rem; }
+.carrinho__nota { font-size: .8125rem; color: var(--cinza); text-align: center; }
+@media (max-width: 40rem) {
+  .carrinho__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .carrinho__painel { position: fixed; left: 1rem; right: 1rem; bottom: calc(5.75rem + env(safe-area-inset-bottom)); width: auto; }
+}
+
 .vazio { margin-top: 1.5rem; padding: 1.25rem 1.4rem; background: var(--branco); border-radius: 14px; border-left: 3px solid var(--latao); max-width: 40rem; box-shadow: var(--sombra-card); }
 .vazio .btn { margin-top: 1rem; }
 .mais { display: none; }
@@ -826,7 +910,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   }
   .topo__in { height: 100%; grid-template-columns: auto 1fr auto; padding: .9rem var(--lateral); }
   .topo__logo img { width: 10.75rem; }
-  .topo__nav { grid-column: auto; margin: 0; padding: 0; justify-content: flex-end; gap: 2rem; font-size: 1rem; overflow: visible; }
+  .topo__nav { grid-column: auto; margin: 0; padding: 0; justify-content: flex-end; gap: clamp(1rem, .2rem + 1.3vw, 1.75rem); font-size: .9375rem; overflow: visible; }
+  .topo__nav { grid-row: 1; grid-column: 2; }
+  .topo__catalogo { grid-row: 1; grid-column: 3; margin-left: clamp(1rem, .2rem + 1.3vw, 1.75rem); padding: .6rem 1.2rem; font-size: .9375rem; }
 
   /* abertura: entra embaixo do topo de vidro */
   .abertura { margin-top: calc(var(--topo-h) * -1); min-height: 100svh; align-items: center; }
@@ -847,7 +933,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .portas { margin-top: calc(var(--ritmo) * -.15); }
 
   .sintomas { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem; align-items: start; }
-  .sintomas__abas { flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: visible; border-top: var(--linha); }
+  .sintomas__abas { flex-direction: column; gap: 0; margin: 0; padding: 0; overflow: visible; border-top: var(--linha);
+    position: sticky; top: calc(var(--topo-h) + 1.5rem); }   /* acompanha a rolagem até o fim do cartão */
   .sintomas__aba {
     width: 100%; min-height: 4rem; padding: 1rem 3rem 1rem 1rem; border-radius: 0; background: transparent;
     font-size: 1.0625rem; box-shadow: none; border-bottom: var(--linha); position: relative;
