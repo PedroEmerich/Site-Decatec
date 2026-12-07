@@ -157,83 +157,84 @@
       <form class="busca" role="search" action="#pecas">
         <label for="busca">Busque pelo código ou nome da peça</label>
         <div class="busca__campo">
-          <input id="busca" name="q" type="search" inputmode="search" autocomplete="off" placeholder="Ex.: 4686874 ou reparo Hydra">
+          <input id="busca" name="q" type="search" inputmode="search" autocomplete="off" placeholder="Ex.: 4686874 ou reparo Hydra" aria-controls="lista">
         </div>
       </form>
     </div>
 
-    <ol class="lista" id="lista" aria-live="polite">
+    <p class="sr" id="busca-status" role="status" aria-live="polite"></p>
+    <ol class="lista" id="lista">
       <li class="item" data-busca="reparo valvula hydra unificado 2511 2515 2516 2517 vce vcr lisa descarga">
         <img src="assets/img/reparo-hydra-4686874.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo para válvula Hydra 2511, 2515, 2516 e 2517</h3><p>Modelos VCE, VCR e Lisa. Baixa pressão, 1½".</p></div>
         <span class="item__cod">4686874</span><span class="item__marca">Hydra</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo para válvula Hydra 2511/2515/2516/2517 — código 4686874">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo para válvula Hydra 2511/2515/2516/2517 — código 4686874">Pedir preço<span class="sr"> de Reparo para válvula Hydra 2511/2515/2516/2517</span></button>
       </li>
       <li class="item" data-busca="reparo valvula hydra duo 2545c baixa pressao descarga">
         <img src="assets/img/reparo-hydra-duo-4686013.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo para válvula Hydra Duo 2545C</h3><p>Baixa pressão, 1½".</p></div>
         <span class="item__cod">4686013</span><span class="item__marca">Hydra</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo para válvula Hydra Duo 2545C — código 4686013">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo para válvula Hydra Duo 2545C — código 4686013">Pedir preço<span class="sr"> de Reparo para válvula Hydra Duo 2545C</span></button>
       </li>
       <li class="item" data-busca="acionador valvula hydra luxo 2520 master 2530 botao descarga">
         <img src="assets/img/acionador-4336004.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Acionador para válvula Hydra Luxo 2520 e Master 2530</h3><p>1¼" e 1½".</p></div>
         <span class="item__cod">4336004</span><span class="item__marca">Hydra</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Acionador para válvula Hydra Luxo 2520 / Master 2530 — código 4336004">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Acionador para válvula Hydra Luxo 2520 / Master 2530 — código 4336004">Pedir preço<span class="sr"> de Acionador para válvula Hydra Luxo 2520 / Master 2530</span></button>
       </li>
       <li class="item" data-busca="sede valvula hydra max 2550 2590 pro clean descarga">
         <img src="assets/img/sede-4390060.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Sede para válvula Hydra Max 2550 e 2590 Pro Clean</h3><p>Peça de reposição original.</p></div>
         <span class="item__cod">4390060</span><span class="item__marca">Hydra</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Sede para válvula Hydra Max 2550 / 2590 Pro Clean — código 4390060">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Sede para válvula Hydra Max 2550 / 2590 Pro Clean — código 4390060">Pedir preço<span class="sr"> de Sede para válvula Hydra Max 2550 / 2590 Pro Clean</span></button>
       </li>
       <li class="item" data-busca="reparo mvs registro pressao deca 1416 3/4">
         <img src="assets/img/reparo-mvs-4688224.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para registro de pressão Deca 1416</h3><p>Bitola ¾".</p></div>
         <span class="item__cod">4688224</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ¾ — código 4688224">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ¾ — código 4688224">Pedir preço<span class="sr"> de Reparo MVS para registro de pressão Deca 1416 ¾</span></button>
       </li>
       <li class="item" data-busca="reparo mvs registro pressao deca 1416 1/2">
         <img src="assets/img/reparo-mvs-4688204.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para registro de pressão Deca 1416</h3><p>Bitola ½".</p></div>
         <span class="item__cod">4688204</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ½ — código 4688204">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para registro de pressão Deca 1416 ½ — código 4688204">Pedir preço<span class="sr"> de Reparo MVS para registro de pressão Deca 1416 ½</span></button>
       </li>
       <li class="item" data-busca="vedante mvs ii registro pressao deca">
         <img src="assets/img/vedante-4152084.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Vedante MVS II para registro de pressão</h3><p>Bitolas ½" e ¾".</p></div>
         <span class="item__cod">4152084</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Vedante MVS II para registro de pressão — código 4152084">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Vedante MVS II para registro de pressão — código 4152084">Pedir preço<span class="sr"> de Vedante MVS II para registro de pressão</span></button>
       </li>
       <li class="item" data-busca="reparo mvs torneira misturador deca 1256 c44 c50 c53">
         <img src="assets/img/reparo-misturador-4688124.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Reparo MVS para misturador Deca 1256/8</h3><p>Modelos C44, C50 e C53.</p></div>
         <span class="item__cod">4688124</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para misturador Deca 1256/8 — código 4688124">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Reparo MVS para misturador Deca 1256/8 — código 4688124">Pedir preço<span class="sr"> de Reparo MVS para misturador Deca 1256/8</span></button>
       </li>
       <li class="item" data-extra hidden data-busca="anel o-ring oring torneira registro misturador deca">
         <img src="assets/img/anel-oring-4160014.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Anel o-ring para torneiras, registros e misturadores</h3><p>Bitolas ½" e ¾".</p></div>
         <span class="item__cod">4160014</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Anel o-ring para torneiras e registros — código 4160014">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Anel o-ring para torneiras e registros — código 4160014">Pedir preço<span class="sr"> de Anel o-ring para torneiras e registros</span></button>
       </li>
       <li class="item" data-extra hidden data-busca="kit conversor base registro docol acabamento deca">
         <img src="assets/img/kit-conversor-4686019.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Kit conversor: base de registro Docol para acabamento Deca</h3><p>Use o acabamento Deca sem quebrar a parede.</p></div>
         <span class="item__cod">4686019</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Kit conversor base Docol para acabamento Deca — código 4686019">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Kit conversor base Docol para acabamento Deca — código 4686019">Pedir preço<span class="sr"> de Kit conversor base Docol para acabamento Deca</span></button>
       </li>
       <li class="item" data-extra hidden data-busca="parafuso acionamento valvula hydra 2cm">
         <img src="assets/img/parafuso-4180522.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Parafuso de acionamento para válvula Hydra</h3><p>Versão +2 cm.</p></div>
         <span class="item__cod">4180522</span><span class="item__marca">Hydra</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Parafuso de acionamento para válvula Hydra +2 cm — código 4180522">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Parafuso de acionamento para válvula Hydra +2 cm — código 4180522">Pedir preço<span class="sr"> de Parafuso de acionamento para válvula Hydra +2 cm</span></button>
       </li>
       <li class="item" data-extra hidden data-busca="kit prolongador cromado 2cm registro deca">
         <img src="assets/img/prolongador-4504020.webp" width="72" height="72" loading="lazy" alt="">
         <div class="item__nome"><h3>Kit prolongador cromado 2 cm para registros Deca</h3><p>Para registro embutido fundo na parede.</p></div>
         <span class="item__cod">4504020</span><span class="item__marca">Deca</span>
-        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Kit prolongador cromado 2 cm para registros Deca — código 4504020">Pedir preço</button>
+        <button class="btn btn--linha" type="button" data-contato="zap" data-peca="Kit prolongador cromado 2 cm para registros Deca — código 4504020">Pedir preço<span class="sr"> de Kit prolongador cromado 2 cm para registros Deca</span></button>
       </li>
     </ol>
 
@@ -344,10 +345,10 @@
 </footer>
 
 <!-- Barra fixa no celular -->
-<div class="barra" aria-label="Contato rápido">
+<aside class="barra" aria-label="Contato rápido">
   <button class="btn btn--zap" type="button" data-contato="zap">WhatsApp</button>
   <button class="btn btn--marinho" type="button" data-contato="tel">Ligar</button>
-</div>
+</aside>
 
 <!-- Escolha da loja -->
 <dialog class="escolha" id="escolha" aria-labelledby="escolha-titulo">
@@ -355,8 +356,8 @@
     <h2 id="escolha-titulo">Qual loja fica melhor para você?</h2>
     <p class="escolha__peca" id="escolha-peca" hidden></p>
     <div class="escolha__lojas">
-      <a class="escolha__loja" data-loja="tatuape" href="#"><strong>Tatuapé</strong><span>São Paulo, zona leste</span><em></em></a>
-      <a class="escolha__loja" data-loja="alphaville" href="#"><strong>Alphaville</strong><span>Barueri</span><em></em></a>
+      <a class="escolha__loja" data-loja="tatuape" href="#"><strong>Tatuapé</strong><span>São Paulo, zona leste</span><em></em><span class="sr escolha__aviso"></span></a>
+      <a class="escolha__loja" data-loja="alphaville" href="#"><strong>Alphaville</strong><span>Barueri</span><em></em><span class="sr escolha__aviso"></span></a>
     </div>
     <button class="escolha__fechar" value="cancel">Fechar</button>
   </form>
