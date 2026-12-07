@@ -22,19 +22,28 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 A abertura mostra um **misturador de bica cascata** filmado (vídeo enviado pelo cliente),
 sobre a foto desfocada da cozinha que já é o fundo do site.
 
+- **A torneira não mexe.** Ela é um quadro fixo (o mesmo nos três vídeos); só a água corre por
+  cima. Por isso não há tremor nem salto quando um vídeo passa para o outro.
 - **Três trechos curtos** em `assets/video/`: `abrir.mp4` (a água começa a cair), `ligada.mp4`
   (laço sem emenda, água correndo) e `fechar.mp4` (o `abrir` ao contrário). No celular
   (tela < 700 px) entram as versões `-m`, mais leves.
-- Ao carregar, a torneira **liga sozinha** e fica ligada. **Clicar nela fecha**; clicar de novo
-  abre. Se clicar no meio do movimento, ele volta do ponto onde estava, sem salto.
-- O último quadro de cada trecho é igual ao primeiro do próximo, e a troca só acontece depois
-  que o próximo vídeo já está tocando. Assim não pisca.
-- Fora da tela, o laço pausa.
+- Ao carregar, a torneira **liga sozinha** e **fica ligada**: o laço emenda o fim no começo com
+  uma fusão de meio segundo só na água, então não se vê o vídeo reiniciar.
+- **Clicar fecha**; clicar de novo abre. No meio do movimento, volta do ponto em que estava.
+- O laço começa no último quadro de `abrir` (via `requestVideoFrameCallback`), sem esperar o fim.
+  O vídeo novo entra por cima, já opaco; o de baixo só some depois. A imagem nunca escurece.
+- O 3D de "Mande uma foto" só carrega depois que a água já está caindo (ou quando a pessoa rola
+  até perto da seção), para não disputar com a abertura.
+- Fora da tela, o laço pausa e continua de onde parou ao voltar.
 - Com "reduzir movimento": imagem parada da torneira ligada (`torneira-ligada.webp`); o clique
   troca para a fechada (`torneira-fechada.webp`).
-- **Como os trechos foram feitos (ffmpeg)**: só a parte sem a mão (a partir de 3,9 s); a câmera
-  foi travada (`vidstab`, modo tripé); recorte que deixa de fora a garrafa, as flores e a janela;
-  limpeza de ruído (`hqdn3d`), nitidez (`unsharp`) e cor mais fria para combinar com o site.
+- **Como os trechos foram feitos** (Python + OpenCV + ffmpeg): só a parte sem a mão (a partir do
+  quadro 94, 3,9 s). A câmera do vídeo desce uns 120 px; cada quadro foi alinhado ao primeiro
+  com mais de mil pontos seguidos quadro a quadro (fluxo óptico) e uma malha suave. A torneira e
+  a pia vêm de um quadro só (mediana dos 5 primeiros, sem ruído); a água vem dos quadros
+  alinhados, por uma máscara de bordas suaves logo abaixo da boca. O brilho da água foi
+  igualado ao do quadro fixo (o vídeo original clareia com o tempo). Laço: quadros 144 a 190,
+  escolhidos pela menor diferença entre fim e começo. Recorte sem a garrafa, as flores e a janela.
 - As bordas do vídeo somem no fundo do site com máscara de gradiente (CSS), então o fundo
   original do vídeo não aparece.
 
