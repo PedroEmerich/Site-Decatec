@@ -1,30 +1,76 @@
 // Decatec — reparo do acionador Hydra Luxo/Master (cód. 4336004) em 3D.
-// Medidas tiradas da foto da peça. Tudo é peça de torno, então quase tudo é LatheGeometry.
-// A peça é montada ao longo do eixo Y e desmonta com o scroll; o mouse inclina e arrastar gira.
+// Medidas tiradas da foto da peça. Quase tudo é peça de torno (LatheGeometry);
+// roscas são cilindros com o filete esculpido, e a fenda do parafuso é cortada na cabeça.
+// A peça fica na diagonal (esquerda embaixo, direita em cima) e desmonta com o scroll.
 import * as THREE from '../vendor/three.module.min.js';
-import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 
 const V = (r, y) => new THREE.Vector2(r, y);
 
-// ---------- materiais ----------
-function materiais(leve) {
-  const aco = new THREE.MeshPhysicalMaterial({ color: 0xd9dcdf, metalness: 1, roughness: 0.24 });
-  const acoEscuro = new THREE.MeshPhysicalMaterial({ color: 0x6b7076, metalness: 1, roughness: 0.4 });
-  const latao = new THREE.MeshPhysicalMaterial({ color: 0xd9a650, metalness: 1, roughness: 0.27 });
-  const pom = new THREE.MeshPhysicalMaterial({
-    color: 0xf3f2ec, roughness: 0.36, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: 0xffffff,
-  });
-  // corpo: plástico de engenharia leitoso, deixa ver o parafuso por dentro (como na foto)
-  // no celular, sem transmissão (pesa na placa de vídeo)
-  const pomLeitoso = leve ? new THREE.MeshPhysicalMaterial({ color: 0xf1f0ea, roughness: 0.32, clearcoat: 0.3, clearcoatRoughness: 0.35 }) : new THREE.MeshPhysicalMaterial({
-    color: 0xf6f5f0, roughness: 0.3, metalness: 0, transmission: 0.42, thickness: 0.6, ior: 1.48,
-    attenuationColor: 0xece6d8, attenuationDistance: 1.6, clearcoat: 0.3, clearcoatRoughness: 0.35,
-  });
-  const borracha = new THREE.MeshPhysicalMaterial({ color: 0x15171a, roughness: 0.52, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.6 });
-  return { aco, acoEscuro, latao, pom, pomLeitoso, borracha };
+// ---------- texturas feitas no código (nada para baixar) ----------
+// marcas de torno: riscos finos em volta da peça (no LatheGeometry, v corre ao longo do perfil)
+function texTorno(repetir, contraste = 0.45, semente = 1) {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d');
+  let s = semente * 9301 + 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  let v = 0.5;
+  for (let y = 0; y < 512; y++) {
+    v += (rnd() - 0.5) * 0.5; v = v * 0.7 + 0.15; // ruído com memória: riscos de larguras variadas
+    const k = Math.round(255 * (1 - contraste + contraste * clamp(v + (rnd() - 0.5) * 0.6)));
+    g.fillStyle = `rgb(${k},${k},${k})`; g.fillRect(0, y, 4, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, repetir);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+// grão fino de plástico injetado e borracha
+function texGrao(tam = 256, contraste = 0.5, semente = 3) {
+  const c = document.createElement('canvas'); c.width = c.height = tam;
+  const g = c.getContext('2d'); const img = g.createImageData(tam, tam);
+  let s = semente * 7919 + 11;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < tam * tam; i++) {
+    const k = Math.round(255 * (1 - contraste + contraste * rnd()));
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = k; img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
 }
 
-// helicoide para mola e roscas
+// ---------- materiais ----------
+function materiais(leve) {
+  const metal = (cor, rug, rep, sem) => {
+    const t = texTorno(rep, 0.45, sem);
+    return new THREE.MeshPhysicalMaterial({ color: cor, metalness: 1, roughness: rug, roughnessMap: t, bumpMap: t, bumpScale: 0.6 });
+  };
+  const grao = texGrao(256, 0.5, 3);
+  const aco = (rep, sem) => metal(0xe4e7ea, 0.3, rep, sem);
+  const latao = metal(0xe0ad5c, 0.34, 30, 7);
+  const pom = new THREE.MeshPhysicalMaterial({
+    color: 0xf2f1ec, roughness: 0.42, roughnessMap: grao, bumpMap: grao, bumpScale: 0.08, metalness: 0,
+    clearcoat: 0.25, clearcoatRoughness: 0.45, sheen: 0.5, sheenRoughness: 0.6, sheenColor: 0xffffff,
+  });
+  // corpo: plástico leitoso que deixa ver o parafuso por dentro (como na foto)
+  // no celular, sem transmissão (pesa na placa de vídeo)
+  const pomLeitoso = leve
+    ? new THREE.MeshPhysicalMaterial({ color: 0xefeee8, roughness: 0.36, roughnessMap: grao, clearcoat: 0.3, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: 0xffffff })
+    : new THREE.MeshPhysicalMaterial({
+      color: 0xf7f6f1, roughness: 0.3, roughnessMap: grao, metalness: 0, transmission: 0.5, thickness: 0.7, ior: 1.48,
+      attenuationColor: 0xeee6d4, attenuationDistance: 1.4, clearcoat: 0.35, clearcoatRoughness: 0.3,
+      sheen: 0.3, sheenColor: 0xffffff,
+    });
+  const borracha = new THREE.MeshPhysicalMaterial({
+    color: 0x121416, roughness: 0.62, roughnessMap: grao, bumpMap: grao, bumpScale: 0.25, metalness: 0,
+    sheen: 0.6, sheenRoughness: 0.5, sheenColor: 0x3a4048,
+  });
+  return { aco, latao, pom, pomLeitoso, borracha };
+}
+
+// helicoide (mola)
 class Helice extends THREE.Curve {
   constructor(raio, y0, y1, passo, fimFechado = 0) { super(); Object.assign(this, { raio, y0, y1, passo, fimFechado }); }
   getPoint(t, alvo = new THREE.Vector3()) {
@@ -40,46 +86,89 @@ class Helice extends THREE.Curve {
   }
 }
 
-const torno = (pts, mat, seg = 96) => new THREE.Mesh(new THREE.LatheGeometry(pts, seg), mat);
+// perfil com mais pontos: deixa a fenda e os chanfros com quina limpa
+function densificar(pts, passo = 0.02) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const n = Math.max(1, Math.ceil(a.distanceTo(b) / passo));
+    for (let k = 1; k <= n; k++) out.push(new THREE.Vector2().lerpVectors(a, b, k / n));
+  }
+  return out;
+}
+
+const torno = (pts, mat, seg = 128) => new THREE.Mesh(new THREE.LatheGeometry(pts, seg), mat);
+
+// rosca de verdade: cilindro com o filete em V esculpido em hélice, com saída suave nas pontas
+function rosca(rMin, rMax, y0, y1, passo, mat, segA = 48, porPasso = 12) {
+  const linhas = Math.ceil(((y1 - y0) / passo) * porPasso);
+  const geo = new THREE.CylinderGeometry(1, 1, 1, segA, linhas, true);
+  const pos = geo.attributes.position;
+  const saida = passo * 1.5;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const y = y0 + (pos.getY(i) + 0.5) * (y1 - y0);
+    const a = Math.atan2(z, x);
+    let f = ((y - y0) / passo - a / (Math.PI * 2)) % 1; if (f < 0) f += 1;
+    let h = clamp((1 - Math.abs(2 * f - 1)) * 1.3 - 0.12); // V com crista e raiz achatadas
+    h *= Math.min(1, (y - y0) / saida, (y1 - y) / saida);  // filete some nas pontas
+    const r = rMin + (rMax - rMin) * h;
+    pos.setXYZ(i, Math.cos(a) * r, y, Math.sin(a) * r);
+  }
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, mat);
+}
 
 // ---------- peças (coordenadas em "unidades" ≈ 7 mm) ----------
 function montarPecas(m) {
   const pecas = [];
   const add = (nome, obj, desmonte) => { obj.name = nome; pecas.push({ nome, obj, desmonte }); return obj; };
 
-  // 1. Parafuso inox de cabeça panela com fenda
+  // 1. Parafuso inox de cabeça panela com fenda cortada
   {
     const g = new THREE.Group();
-    const cabeca = torno([V(0, 0.22), V(0.44, 0.22), V(0.64, 0.26), V(0.75, 0.34), V(0.79, 0.45), V(0.79, 0.58), V(0.76, 0.6), V(0.19, 0.6)], m.aco);
-    const fenda = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.1, 0.13), m.acoEscuro);
-    fenda.position.y = 0.265;
-    const haste = torno([V(0.001, 0.6), V(0.19, 0.6), V(0.19, 9.3), V(0.15, 9.42), V(0.001, 9.45)], m.aco, 48);
-    const rosca = new THREE.Mesh(new THREE.TubeGeometry(new Helice(0.2, 0.75, 9.3, 0.115), 1400, 0.042, 6), m.aco);
-    g.add(cabeca, fenda, haste, rosca);
-    add('parafuso', g, { y: -8.8, ordem: 0, desrosca: 7 });
+    const perfil = densificar([V(0.001, 0.22), V(0.44, 0.22), V(0.6, 0.245), V(0.7, 0.29), V(0.76, 0.36), V(0.79, 0.45), V(0.79, 0.56), V(0.765, 0.6), V(0.19, 0.6)], 0.012);
+    const geo = new THREE.LatheGeometry(perfil, 220);
+    // corta a fenda: o que está na faixa sobe até o fundo da fenda; o fundo fica escuro (sombra)
+    const pos = geo.attributes.position; const cores = [];
+    const meia = 0.062, fundo = 0.37;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      let k = 1;
+      if (Math.abs(x) < meia && y < fundo) { pos.setY(i, fundo); k = 0.3; }
+      cores.push(k, k, k);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cores, 3));
+    geo.computeVertexNormals();
+    const matCabeca = m.aco(8, 2); matCabeca.vertexColors = true;
+    const cabeca = new THREE.Mesh(geo, matCabeca);
+    const haste = torno([V(0.001, 0.6), V(0.19, 0.6), V(0.19, 0.82), V(0.16, 0.86), V(0.16, 9.32), V(0.12, 9.45), V(0.001, 9.46)], m.aco(60, 4), 48);
+    const filete = rosca(0.158, 0.212, 0.86, 9.3, 0.115, m.aco(4, 5), 40, 10);
+    g.add(cabeca, haste, filete);
+    add('parafuso', g, { y: -8.4, ordem: 0, desrosca: 7 });
   }
   // 2. Guia superior (disco branco onde a mola apoia)
-  add('guia', torno([V(0.23, 3.8), V(0.98, 3.8), V(1.05, 3.87), V(1.05, 4.33), V(0.98, 4.4), V(0.62, 4.4), V(0.62, 4.52), V(0.23, 4.52), V(0.23, 3.8)], m.pom), { y: -3.6, ordem: 1 });
+  add('guia', torno(densificar([V(0.23, 3.8), V(0.96, 3.8), V(1.03, 3.84), V(1.05, 3.9), V(1.05, 4.3), V(1.02, 4.37), V(0.96, 4.4), V(0.62, 4.4), V(0.6, 4.42), V(0.6, 4.52), V(0.23, 4.52), V(0.23, 3.8)], 0.05), m.pom), { y: -3.1, ordem: 1 });
   // 3. Mola de retorno inox, pontas assentadas
-  add('mola', new THREE.Mesh(new THREE.TubeGeometry(new Helice(0.93, 4.45, 7.0, 0.5, 0.9), 900, 0.07, 10), m.aco), { y: -2.0, esticar: 1.12, ordem: 2 });
+  add('mola', new THREE.Mesh(new THREE.TubeGeometry(new Helice(0.93, 4.45, 7.0, 0.5, 0.9), 900, 0.07, 14), m.aco(2, 6)), { y: -1.6, esticar: 1.1, ordem: 2 });
   // 4. Bucha de latão (sai de lado para aparecer)
-  add('bucha', torno([V(0.22, 4.72), V(0.41, 4.72), V(0.46, 4.78), V(0.46, 6.02), V(0.41, 6.08), V(0.22, 6.08), V(0.22, 4.72)], m.latao, 64), { y: -0.9, x: 2.3, ordem: 3 });
+  add('bucha', torno(densificar([V(0.22, 4.72), V(0.4, 4.72), V(0.46, 4.76), V(0.47, 4.8), V(0.47, 6.0), V(0.46, 6.04), V(0.4, 6.08), V(0.22, 6.08), V(0.22, 4.72)], 0.04), m.latao, 96), { y: -0.7, x: 2.1, ordem: 3 });
   // 5. Êmbolo branco com aba
-  add('embolo', torno([V(0.23, 6.0), V(0.74, 6.0), V(0.8, 6.06), V(0.8, 6.86), V(1.04, 6.9), V(1.06, 6.96), V(1.06, 7.26), V(1.0, 7.32), V(0.23, 7.32), V(0.23, 6.0)], m.pom), { y: 0.7, ordem: 4 });
+  add('embolo', torno(densificar([V(0.23, 6.0), V(0.74, 6.0), V(0.8, 6.06), V(0.8, 6.86), V(1.03, 6.89), V(1.06, 6.95), V(1.06, 7.26), V(1.0, 7.32), V(0.23, 7.32), V(0.23, 6.0)], 0.05), m.pom), { y: 0.5, ordem: 4 });
   // 6. Anel de vedação de cima
   {
-    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.1, 24, 96), m.borracha);
+    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.93, 0.1, 32, 128), m.borracha);
     anel.rotation.x = Math.PI / 2; anel.position.y = 7.45;
     const g = new THREE.Group(); g.add(anel);
-    add('anel1', g, { y: 2.2, ordem: 5 });
+    add('anel1', g, { y: 1.7, ordem: 5 });
   }
   // 7. Corpo do acionador: tubo leitoso, aba, canal do anel e ponta roscada
   {
     const g = new THREE.Group();
-    const corpo = torno([
-      V(0.24, 7.6), V(0.82, 7.6), V(0.86, 7.66), V(0.86, 10.26), V(1.02, 10.3), V(1.02, 10.46),
-      V(0.86, 10.5), V(0.86, 10.7), V(0.9, 10.74), V(0.9, 11.62), V(0.84, 11.7), V(0.24, 11.7),
-    ], m.pomLeitoso, 128);
+    const corpo = torno(densificar([
+      V(0.24, 7.6), V(0.8, 7.6), V(0.85, 7.63), V(0.86, 7.68), V(0.86, 10.26), V(0.98, 10.28), V(1.02, 10.32), V(1.02, 10.44),
+      V(0.98, 10.48), V(0.86, 10.5), V(0.86, 11.64), V(0.82, 11.7), V(0.24, 11.7),
+    ], 0.05), m.pomLeitoso, 160);
     // nervuras do corpo, como na foto
     for (let i = 0; i < 4; i++) {
       const n = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.1), m.pom);
@@ -88,68 +177,94 @@ function montarPecas(m) {
       n.rotation.y = -a;
       g.add(n);
     }
-    const rosca = new THREE.Mesh(new THREE.TubeGeometry(new Helice(0.9, 10.8, 11.55, 0.2), 260, 0.055, 8), m.pom);
-    g.add(corpo, rosca);
-    add('corpo', g, { y: 3.7, ordem: 6 });
+    const filete = rosca(0.85, 0.95, 10.74, 11.6, 0.2, m.pom, 96, 14);
+    g.add(corpo, filete);
+    add('corpo', g, { y: 3.0, ordem: 6 });
   }
   // 8. Anel de vedação de baixo (sai por cima da rosca)
   {
-    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.1, 24, 96), m.borracha);
+    const anel = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.1, 32, 128), m.borracha);
     anel.rotation.x = Math.PI / 2; anel.position.y = 10.6;
     const g = new THREE.Group(); g.add(anel);
-    add('anel2', g, { y: 6.5, ordem: 7 });
+    add('anel2', g, { y: 5.3, ordem: 7 });
   }
   return pecas;
 }
 
+// ambiente de estúdio fotográfico: sala escura com softboxes. Dá os reflexos em faixa no metal.
+function ambienteEstudio() {
+  const s = new THREE.Scene();
+  const sala = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x0b1622, side: THREE.BackSide }));
+  sala.scale.setScalar(60);
+  s.add(sala);
+  const luz = (forca, cor, pos, esc) => {
+    const mat = new THREE.MeshBasicMaterial({ color: cor, side: THREE.DoubleSide });
+    mat.color.multiplyScalar(forca);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    p.position.set(...pos); p.scale.set(esc[0], esc[1], 1); p.lookAt(0, 0, 0);
+    s.add(p);
+  };
+  luz(7, 0xfff3e3, [2, 12, 9], [16, 5]);      // softbox grande, em cima e à frente
+  luz(9, 0xd8e6ff, [-14, 2, -4], [2.2, 16]);  // tira fria atrás à esquerda (recorte)
+  luz(6, 0xffffff, [14, 3, 4], [1.6, 14]);    // tira à direita
+  luz(1.4, 0x9fb6cc, [0, -14, 4], [26, 12]);  // rebatedor de chão
+  luz(2.5, 0xffe2b8, [6, -2, 14], [5, 3]);    // luz quente de preenchimento
+  return s;
+}
+
 // pontos onde ficam as etiquetas (em coordenadas da peça montada)
 const ANCORAS = {
-  parafuso: [0, 0.5, 0], guia: [0, 4.1, 1.05], mola: [0, 5.6, 0.95], bucha: [0.46, 5.4, 0],
+  parafuso: [0, 0.4, 0], guia: [0, 4.1, 1.05], mola: [0, 5.6, 0.95], bucha: [0.47, 5.4, 0],
   embolo: [0, 6.5, 0.8], anel1: [0, 7.45, 1.03], corpo: [0, 9.0, 0.86], anel2: [0, 10.6, 1.04],
 };
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+function clamp(x, a = 0, b = 1) { return Math.min(b, Math.max(a, x)); }
 const lerp = (a, b, t) => a + (b - a) * t;
+
+// parte do scroll da seção que a peça leva para abrir por inteiro
+export const FIM_DESMONTE = 0.5;
 
 export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovimento }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   // celular: menos pixels, mais fluidez
   const toque = window.matchMedia('(pointer: coarse)').matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, toque ? 1.5 : 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping; // cor fiel: branco fica branco, latão fica latão
+  renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
-  cena.environmentIntensity = 0.9;
+  cena.environment = pmrem.fromScene(ambienteEstudio(), 0.02).texture;
+  cena.environmentIntensity = 1.0;
 
-  // luz de estúdio: principal quente, recorte frio por trás
-  const chave = new THREE.DirectionalLight(0xfff1dc, 2.2); chave.position.set(4, 6, 8);
-  const recorte = new THREE.DirectionalLight(0x9cc4ff, 1.6); recorte.position.set(-6, 3, -6);
-  const baixo = new THREE.DirectionalLight(0xffffff, 0.35); baixo.position.set(0, -6, 3);
+  // luz direta: principal quente, recorte frio por trás, um toque por baixo
+  const chave = new THREE.DirectionalLight(0xfff1dc, 1.6); chave.position.set(4, 7, 8);
+  const recorte = new THREE.DirectionalLight(0xa8ccff, 1.8); recorte.position.set(-7, 4, -6);
+  const baixo = new THREE.DirectionalLight(0xffffff, 0.25); baixo.position.set(0, -6, 3);
   cena.add(chave, recorte, baixo);
 
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 200);
 
   const m = materiais(toque);
   const pecas = montarPecas(m);
   const eixo = new THREE.Group();     // peça inteira, montada no eixo Y
   pecas.forEach((p) => eixo.add(p.obj));
-  eixo.position.y = -6;               // centro da peça montada na origem
+  eixo.position.y = -6;
   const giro = new THREE.Group();     // gira em torno do próprio eixo (arrastar)
   giro.add(eixo);
-  const pose = new THREE.Group();     // deita e inclina a peça
+  const pose = new THREE.Group();     // deita na diagonal e inclina
   pose.add(giro);
-  cena.add(pose);
+  const flutua = new THREE.Group();   // respiração leve
+  flutua.add(pose);
+  cena.add(flutua);
 
   // sombra suave embaixo
   const sombraTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(0.45, 'rgba(0,0,0,.25)'); r.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
   })();
@@ -158,50 +273,52 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   cena.add(sombra);
 
   // ---------- estado ----------
-  let retrato = false, umaPorVez = false;
+  let umaPorVez = false, angulo = 0.4;
   let progresso = 0, progressoSuave = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   let rolar = 0.6, velRolar = 0, arrastando = false, ultX = 0;
   let visivel = true, rodando = false;
+  const t0 = performance.now();
 
   function medir() {
     const r = palco.getBoundingClientRect();
     const w = Math.max(1, r.width), h = Math.max(1, r.height);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    retrato = w / h < 0.95;
+    const retrato = w / h < 0.95;
     umaPorVez = w < 640;
+    // diagonal: esquerda embaixo, direita em cima. Em tela estreita, mais em pé para caber.
+    angulo = retrato ? 0.9 : umaPorVez ? 0.6 : 0.4;
     palco.classList.toggle('palco--retrato', retrato);
     camera.updateProjectionMatrix();
     pedir();
   }
 
+  // afasta a câmera o bastante para a peça inteira caber, no tamanho que ela tem agora
   function enquadrar(tamanho) {
-    const comp = tamanho + 0.9;
+    const comp = tamanho + 0.6;
     const meia = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    // no celular a peça fica na diagonal para usar a altura também
-    const a = umaPorVez ? 0.55 : 0.06;
-    const larg = retrato ? comp * 0.5 / meia : comp * 0.5 * Math.cos(a) / (meia * camera.aspect) * 1.04;
-    const alt = retrato ? 3.2 / (meia * camera.aspect) : (comp * 0.5 * Math.sin(a) + 1.8) / meia * 1.04;
-    const d = Math.max(larg, alt);
-    camera.position.set(0, retrato ? 0 : 0.6, d);
+    const larg = comp * Math.cos(angulo) + 2.4;
+    const alt = comp * Math.sin(angulo) + 2.6;
+    const d = Math.max(larg / 2 / (meia * camera.aspect), alt / 2 / meia) * 1.1;
+    camera.position.set(0, 0.5, d);
     camera.lookAt(0, 0, 0);
   }
 
   const tmp = new THREE.Vector3();
-  function quadro() {
+  function quadro(agora) {
     // amortece entrada
-    progressoSuave += (progresso - progressoSuave) * (reduzirMovimento ? 1 : 0.12);
+    progressoSuave += (progresso - progressoSuave) * (reduzirMovimento ? 1 : 0.16);
     mouse.sx += (mouse.x - mouse.sx) * 0.08;
     mouse.sy += (mouse.y - mouse.sy) * 0.08;
     if (!arrastando) {
       velRolar *= 0.94;
-      if (!reduzirMovimento) velRolar += (0.0025 - velRolar) * 0.02; // giro lento, mostra o brilho do metal
+      if (!reduzirMovimento) velRolar += (0.0022 - velRolar) * 0.02; // giro lento, mostra o brilho do metal
     }
     rolar += velRolar;
 
     // desmontagem em ordem: parafuso sai girando, depois cada peça
-    const e = ease(clamp((progressoSuave - 0.06) / 0.62));
+    const e = ease(clamp((progressoSuave - 0.02) / (FIM_DESMONTE - 0.02)));
     pecas.forEach((p) => {
       const ini = p.desmonte.ordem * 0.07;
       const ep = ease(clamp((e - ini) / (1 - 0.07 * 7)));
@@ -214,31 +331,27 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
     // enquadra pelo tamanho real do conjunto neste instante
     const yP = pecas[0].obj.position.y, yC = pecas[6].obj.position.y, yA = pecas[7].obj.position.y;
     const ini = 0.22 + yP, fim = Math.max(11.7 + yC, 10.7 + yA);
-    // peça que acabou de sair (para mostrar uma etiqueta por vez no celular)
-    let ativa = -1;
+    let ativa = -1; // peça que acabou de sair (uma etiqueta por vez no celular)
     pecas.forEach((p, i) => { if (p.obj.userData.ep > 0.55) ativa = i; });
     eixo.position.y = -(ini + fim) / 2;
 
-    // deitada no desktop, em pé (inclinada) no celular
-    if (retrato) {
-      pose.rotation.set(-0.3 + mouse.sy * 0.2, 0.5 + mouse.sx * 0.3, Math.PI - 0.14);
-    } else {
-      pose.rotation.set(0.28 + mouse.sy * 0.22, -0.42 + mouse.sx * 0.35, -Math.PI / 2 + (umaPorVez ? 0.55 : 0.06));
-    }
+    // na diagonal: Z deita a peça (parafuso à esquerda) e levanta a ponta direita
+    pose.rotation.set(0.24 + mouse.sy * 0.2, -0.2 + mouse.sx * 0.3, -Math.PI / 2 + angulo);
     giro.rotation.y = rolar;
+    flutua.position.y = reduzirMovimento ? 0 : Math.sin(((agora || 0) - t0) / 1000 * 1.1) * 0.06;
     enquadrar(fim - ini);
 
-    const sEsc = lerp(13, 26, e);
-    sombra.scale.set(retrato ? 4.2 : sEsc, retrato ? sEsc : 4.2, 1);
-    sombra.position.set(0, retrato ? -lerp(8.5, 12, e) : -2.7, retrato ? -3 : 0);
-    if (retrato) sombra.rotation.x = 0; else sombra.rotation.x = -Math.PI / 2;
-    sombra.material.opacity = retrato ? 0 : 0.9;
+    // sombra no "chão", abaixo da ponta mais baixa
+    const comp = fim - ini;
+    sombra.scale.set(comp * Math.cos(angulo) * 1.15, 2.6 + comp * 0.08, 1);
+    sombra.position.set(0, -comp * Math.sin(angulo) / 2 - 1.4, 0);
+    sombra.material.opacity = 0.85 - flutua.position.y * 2;
 
     renderer.render(cena, camera);
 
     // etiquetas
     const r = palco.getBoundingClientRect();
-    const mostrar = clamp((progressoSuave - 0.5) / 0.2);
+    const mostrar = clamp((progressoSuave - (FIM_DESMONTE - 0.14)) / 0.12);
     rotulos.forEach((el) => {
       const a = ANCORAS[el.dataset.parte];
       const p = pecas.find((x) => x.nome === el.dataset.parte);
