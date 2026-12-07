@@ -103,8 +103,9 @@
     orientar(); mq.addEventListener('change', orientar);
   }
 
-  // ---- busca ----
+  // ---- busca da página inicial (o catálogo tem a dele) ----
   const campo = document.getElementById('busca');
+  if (!campo || !document.getElementById('lista')) return;
   const itens = [...document.querySelectorAll('#lista .card')];
   const vazio = document.getElementById('vazio');
   const vazioZap = document.getElementById('vazio-zap');
