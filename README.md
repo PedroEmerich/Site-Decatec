@@ -38,7 +38,31 @@ e cada parte ganha uma etiqueta. Com o mouse, a peça inclina; arrastando, gira 
 1. Abertura 3D. 2. Duas portas (comprar peça / chamar técnico).
 3. **Qual é o problema?**: abas por sintoma, com a peça que costuma resolver, "Pedir preço" e "Chamar técnico para isso".
 4. **Catálogo em cards**, com busca e filtro Hydra/Deca. No celular mostra 6 e o botão "Mostrar mais".
-5. Números do Serviço Autorizado. 6. Serviço técnico + empresas. 7. Lojas. 8. "Mande uma foto". 9. Rodapé.
+5. Serviço técnico + empresas. 6. Lojas. 7. "Mande uma foto". 8. Rodapé.
+
+O contato geral é só o balão do WhatsApp no canto da tela. Ficam os botões ligados a uma peça
+ou serviço ("Pedir preço", "Chamar técnico", "Agendar visita", "Pedir orçamento") e os das lojas.
+
+## Catálogo (`catalogo.html`)
+
+Todas as peças da loja antiga (195), com fotos, em cards. Filtros (marca, categoria, linha da válvula,
+tipo de peça, bitola) num painel de vidro, com a contagem de cada opção. Ordenar por mais procuradas,
+nome ou código. Vista em grade ou lista. Busca por nome, código ou texto da descrição. Detalhe da peça
+numa janela com ficha, "Pedir preço no WhatsApp" e "Copiar código". Os filtros ficam na URL
+(ex.: `catalogo.html?cat=descarga&marca=hydra`), então dá para mandar o link de uma busca.
+No celular, os filtros abrem numa gaveta que sobe de baixo.
+
+Os cards já vêm prontos no HTML (o Google lê, e a página funciona sem JavaScript).
+Para atualizar o catálogo a partir da loja antiga:
+
+```
+python3 ferramentas/gerar_catalogo.py lista.json
+```
+
+`lista.json` é a lista de produtos lida da loja (nome, link, foto, categorias, descrição).
+O script limpa os nomes, acha o código, classifica tipo e bitola, baixa as fotos para
+`assets/img/catalogo/` (quadradas, fundo branco) e reescreve os cards entre `<!-- CARDS -->` e
+`<!-- /CARDS -->` e o `assets/data/catalogo.json`.
 
 Os cards e as abas são gerados a partir de uma tabela de peças; para incluir uma peça, copie um `<li class="card">`
 e mantenha `data-marca`, `data-busca` e `data-peca`.
@@ -48,7 +72,13 @@ e mantenha `data-marca`, `data-busca` e `data-peca`.
 
 ```
 index.html
+catalogo.html         catálogo completo
 assets/css/site.css
+assets/css/catalogo.css
+assets/js/catalogo.js filtros, ordem, busca e detalhe do catálogo
+assets/data/catalogo.json
+assets/img/catalogo/  fotos do catálogo
+ferramentas/          gerador do catálogo
 assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
 assets/js/estudio.js  liga o scroll à peça 3D
 assets/js/peca3d.js   modelo 3D da peça
@@ -121,4 +151,5 @@ Não usa cookies. Fora da Vercel (ou no `localhost`) o script não carrega e nad
 - "Mais de 24 anos": confirmar o número.
 - Área atendida, prazo e garantia do serviço técnico.
 - Horário das lojas e CNPJ para o rodapé.
-- Se a loja online antiga continua. Se não, os links de categoria precisam de páginas novas.
+- A loja online antiga tem **195 peças**, não 2.000+. Se o número 2.000+ vale para o estoque das lojas, ok; se não, trocar no site.
+- Preço: o catálogo não mostra preço (a loja antiga também não tinha em todos). Hoje é "Pedir preço" pelo WhatsApp.
