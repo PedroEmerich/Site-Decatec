@@ -17,12 +17,30 @@ Vem dos desenhos de peça explodida dos manuais Deca e Hydra.
 | Destaque | Desenho de um reparo de válvula que se abre peça por peça ao carregar. É o único movimento automático. Ele não roda se a pessoa pediu menos movimento no sistema. |
 | Layout | Alinhado à esquerda. Peças em lista tipo tabela de peças, não em grade de cards. |
 
+## Abertura 3D
+
+A abertura mostra o **reparo do acionador da válvula Hydra Luxo/Master (cód. 4336004)** em 3D.
+Ao rolar, a peça desmonta em ordem (o parafuso sai girando, como numa desmontagem de verdade)
+e cada parte ganha uma etiqueta. Com o mouse, a peça inclina; arrastando, gira no próprio eixo.
+
+- Modelo feito em código (`assets/js/peca3d.js`) a partir da foto da peça: quase tudo é peça de torno.
+  Materiais: aço inox, latão, plástico de engenharia e borracha.
+- Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
+- Sem WebGL, sem JavaScript ou com "reduzir movimento" no sistema: aparece a foto do modelo aberto
+  (`assets/img/acionador-3d-aberto.webp`) e a página rola normal.
+- No celular a peça fica na diagonal e aparece uma etiqueta por vez.
+- Para trocar as fotos de reserva, gere de novo a partir do modelo (montado e aberto, 1200×700, fundo transparente).
+
 ## Arquivos
 
 ```
 index.html
 assets/css/site.css
 assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
+assets/js/estudio.js  liga o scroll à peça 3D
+assets/js/peca3d.js   modelo 3D da peça
+assets/js/efeitos.js  anel do cursor, foto da peça na lista, linha de "Como funciona"
+assets/vendor/        Three.js
 assets/fonts/         Archivo
 assets/img/           logo, fotos das peças (do site atual), og.png, favicon
 404.html              página de erro com saída para início e WhatsApp
@@ -50,11 +68,37 @@ python3 -m http.server 8000
 
 ## Como funciona
 
-- Todo botão de contato abre uma escolha entre as lojas **Tatuapé** e **Alphaville**.
-  O WhatsApp abre com a mensagem já escrita. "Pedir preço" já leva o nome e o código da peça.
+- **Pedido de peça vai direto para o WhatsApp do Tatuapé**, sem perguntar a loja:
+  "Pedir preço", "Mande uma foto" e "Perguntar no WhatsApp" (busca sem resultado).
+  A mensagem já leva o nome e o código da peça. Para trocar a loja, mude `LOJA_PECAS` em `assets/js/site.js`.
+- Contato geral, visita técnica, orçamento e "Ligar" abrem a escolha entre **Tatuapé** e **Alphaville**.
+- No celular a lista mostra 5 peças e um botão "Mostrar mais 3 peças". Ao buscar, aparecem todas.
 - No celular, uma barra fixa embaixo tem **WhatsApp** e **Ligar**.
 - A busca filtra as 12 peças da página. Se não achar nada, oferece perguntar no WhatsApp.
 - Os links de categoria ainda apontam para a loja atual (`decatec.com.br/produto/...`).
+
+## Horário das lojas
+
+Cada loja tem uma linha de horário pronta e escondida no `index.html`:
+
+```html
+<p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
+```
+
+Troque `[preencher]` pelo horário (ex.: `seg. a sex., 8h às 18h; sáb., 8h às 12h`) e apague `hidden`.
+
+## Medição (Vercel Web Analytics)
+
+1. No painel da Vercel: projeto → **Analytics** → **Enable**. O script `/_vercel/insights/script.js` já está na página.
+2. Visitas e páginas contam no plano grátis. Os eventos abaixo só aparecem no plano **Pro**:
+
+| Evento | Quando | Dados |
+|---|---|---|
+| `WhatsApp` | Clique que abre o WhatsApp | `origem` (abertura, barra, peca, lojas…), `loja` |
+| `Ligar` | Clique num telefone | `origem`, `loja` |
+| `Busca sem resultado` | Busca que não achou peça (ao apertar Enter ou sair do campo) | `termo` |
+
+Não usa cookies. Fora da Vercel (ou no `localhost`) o script não carrega e nada é contado.
 
 ## Falta confirmar com o cliente
 
