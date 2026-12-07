@@ -28,7 +28,20 @@ e cada parte ganha uma etiqueta. Com o mouse, a peça inclina; arrastando, gira 
 - Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
 - Sem WebGL, sem JavaScript ou com "reduzir movimento" no sistema: aparece a foto do modelo aberto
   (`assets/img/acionador-3d-aberto.webp`) e a página rola normal.
-- No celular a peça fica na diagonal e aparece uma etiqueta por vez.
+- A peça fica na diagonal (esquerda embaixo, direita em cima) e abre por inteiro na primeira metade da rolagem da seção.
+- Realismo: roscas com o filete esculpido, fenda cortada na cabeça do parafuso, marcas de torno no metal,
+  grão no plástico e luz de estúdio (softboxes) feita em código. Nada de textura para baixar.
+- No celular aparece uma etiqueta por vez.
+
+## Seções da página
+
+1. Abertura 3D. 2. Duas portas (comprar peça / chamar técnico).
+3. **Qual é o problema?**: abas por sintoma, com a peça que costuma resolver, "Pedir preço" e "Chamar técnico para isso".
+4. **Catálogo em cards**, com busca e filtro Hydra/Deca. No celular mostra 6 e o botão "Mostrar mais".
+5. Números do Serviço Autorizado. 6. Serviço técnico + empresas. 7. Lojas. 8. "Mande uma foto". 9. Rodapé.
+
+Os cards e as abas são gerados a partir de uma tabela de peças; para incluir uma peça, copie um `<li class="card">`
+e mantenha `data-marca`, `data-busca` e `data-peca`.
 - Para trocar as fotos de reserva, gere de novo a partir do modelo (montado e aberto, 1200×700, fundo transparente).
 
 ## Arquivos

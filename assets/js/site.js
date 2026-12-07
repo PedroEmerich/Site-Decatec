@@ -1,4 +1,4 @@
-// Decatec: escolha de loja (WhatsApp/telefone) e busca de peças.
+// Decatec: escolha de loja (WhatsApp/telefone), abas de problema, busca e filtro de peças.
 (() => {
   const LOJAS = {
     tatuape:    { zap: '5511987920607', zapTxt: '(11) 98792-0607', tel: '+551129418492', telTxt: '(11) 2941-8492' },
@@ -72,9 +72,40 @@
   });
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // clique fora fecha
 
+  // ---- qual é o problema: abas (setas trocam, Home/End vão às pontas) ----
+  const abas = [...document.querySelectorAll('.sintomas__aba')];
+  const listaAbas = document.querySelector('.sintomas__abas');
+  if (abas.length) {
+    const painel = (a) => document.getElementById(a.getAttribute('aria-controls'));
+    const escolher = (a, focar) => {
+      abas.forEach((b) => {
+        const sel = b === a;
+        b.setAttribute('aria-selected', sel);
+        b.tabIndex = sel ? 0 : -1;
+        painel(b).hidden = !sel;
+      });
+      if (focar) a.focus();
+    };
+    abas.forEach((a, i) => {
+      a.addEventListener('click', () => { escolher(a); medir('Problema', { qual: a.getAttribute('aria-controls') }); });
+      a.addEventListener('keydown', (e) => {
+        const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        let alvo = null;
+        if (n) alvo = abas[(i + n + abas.length) % abas.length];
+        if (e.key === 'Home') alvo = abas[0];
+        if (e.key === 'End') alvo = abas[abas.length - 1];
+        if (alvo) { e.preventDefault(); escolher(alvo, true); }
+      });
+    });
+    escolher(abas.find((a) => a.getAttribute('aria-selected') === 'true') || abas[0]);
+    const mq = window.matchMedia('(min-width: 60rem)');
+    const orientar = () => listaAbas.setAttribute('aria-orientation', mq.matches ? 'vertical' : 'horizontal');
+    orientar(); mq.addEventListener('change', orientar);
+  }
+
   // ---- busca ----
   const campo = document.getElementById('busca');
-  const itens = [...document.querySelectorAll('#lista .item')];
+  const itens = [...document.querySelectorAll('#lista .card')];
   const vazio = document.getElementById('vazio');
   const vazioZap = document.getElementById('vazio-zap');
   const status = document.getElementById('busca-status');
@@ -85,28 +116,36 @@
     li._texto = norm(li.dataset.busca + ' ' + li.textContent);
   });
 
-  // celular: lista curta com botão "Mostrar mais"
+  // celular: 6 peças e botão "Mostrar mais"
   const lista = document.getElementById('lista');
   const mais = document.getElementById('mais');
   let aberta = false;
   mais.addEventListener('click', () => {
     aberta = true;
-    lista.classList.remove('lista--curta');
+    lista.classList.remove('cards--curta');
     mais.setAttribute('aria-expanded', 'true');
-    const prox = lista.querySelector('.item[data-mais] .btn');
+    const prox = lista.querySelector('.card[data-mais] .btn');
     if (prox) prox.focus(); // leva o foco à primeira peça que apareceu
   });
 
-  function filtrar() {
+  // filtro por marca
+  let marca = 'todas';
+  const filtros = [...document.querySelectorAll('.filtro')];
+  filtros.forEach((f) => f.addEventListener('click', () => {
+    marca = f.dataset.filtro;
+    filtros.forEach((g) => g.setAttribute('aria-pressed', g === f));
+    filtrar(true);
+  }));
+
+  function filtrar(avisar) {
     const q = norm(campo.value.trim());
     const termos = q.split(/\s+/).filter(Boolean);
-    // buscando, mostra todos os resultados
-    lista.classList.toggle('lista--curta', !aberta && !termos.length);
+    const filtrando = termos.length || marca !== 'todas';
+    // buscando ou filtrando, mostra todos os resultados
+    lista.classList.toggle('cards--curta', !aberta && !filtrando);
     let achou = 0;
     itens.forEach((li) => {
-      const ok = termos.length
-        ? termos.every((t) => li._texto.includes(t))
-        : !li.hasAttribute('data-extra');
+      const ok = termos.every((t) => li._texto.includes(t)) && (marca === 'todas' || li.dataset.marca === marca);
       li.hidden = !ok;
       if (ok) achou++;
     });
@@ -114,14 +153,14 @@
     // avisa o leitor de tela depois que a pessoa para de digitar
     clearTimeout(espera);
     espera = setTimeout(() => {
-      status.textContent = !termos.length ? ''
+      status.textContent = !filtrando && avisar !== true ? ''
         : achou === 0 ? 'Nenhuma peça encontrada.'
         : achou === 1 ? '1 peça encontrada.' : `${achou} peças encontradas.`;
-    }, 500);
+    }, avisar === true ? 50 : 500);
     if (!achou) vazioZap.dataset.msg = `Olá! Procuro a peça "${campo.value.trim()}". Vocês têm?`;
   }
 
-  campo.addEventListener('input', filtrar);
+  campo.addEventListener('input', () => filtrar());
   campo.form.addEventListener('submit', (e) => { e.preventDefault(); filtrar(); semResultado(); });
   campo.addEventListener('change', semResultado); // ao sair do campo ou apertar Enter
 

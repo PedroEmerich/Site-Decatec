@@ -20,8 +20,9 @@ function progressoDaSecao() {
 
 function aplicarEstado(p) {
   secao.style.setProperty('--p', p.toFixed(4));
-  secao.dataset.passo = p > 0.62 ? '2' : '1';
-  secao.classList.toggle('estudio--aberta', p > 0.5);
+  // a peça termina de abrir na metade do curso (FIM_DESMONTE); o texto troca um pouco antes
+  secao.dataset.passo = p > 0.4 ? '2' : '1';
+  secao.classList.toggle('estudio--aberta', p > 0.42);
 }
 
 async function iniciar() {
@@ -72,8 +73,8 @@ async function iniciar() {
     const r = secao.getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + r.top + (r.height - window.innerHeight) * f, behavior: 'instant' });
   };
-  secao.querySelector('.estudio__passo--2').addEventListener('focusin', () => { if (progressoDaSecao() < 0.7) irPara(0.85); });
-  secao.querySelector('.estudio__passo--1').addEventListener('focusin', () => { if (progressoDaSecao() > 0.55) irPara(0); });
+  secao.querySelector('.estudio__passo--2').addEventListener('focusin', () => { if (progressoDaSecao() < 0.45) irPara(0.6); });
+  secao.querySelector('.estudio__passo--1').addEventListener('focusin', () => { if (progressoDaSecao() > 0.38) irPara(0); });
 }
 
 iniciar();
