@@ -72,7 +72,6 @@
   <section class="abertura" id="inicio" aria-labelledby="hero-titulo">
     <div class="abertura__palco" id="palco-torneira" aria-hidden="true">
       <img class="abertura__cartaz" src="assets/img/torneira-3d.webp" width="1600" height="1000" alt="">
-      <canvas class="abertura__canvas"></canvas>
     </div>
     <div class="abertura__in">
       <p class="selo-vivo"><i aria-hidden="true"></i>Serviço Autorizado Deca e Hydra</p>
@@ -84,7 +83,6 @@
         <li><b>2</b> lojas em SP</li>
       </ul>
     </div>
-    <a class="abertura__rolar" href="#problemas"><span>Role para ver</span><i aria-hidden="true"></i></a>
   </section>
 
   <!-- Duas portas -->
@@ -353,12 +351,12 @@
         <canvas class="estudio__canvas" aria-hidden="true"></canvas>
         <div class="estudio__rotulos" aria-hidden="true">
           <span class="rotulo" data-parte="parafuso"><b>Parafuso inox</b></span>
-          <span class="rotulo rotulo--cima" data-parte="guia"><b>Guia</b></span>
-          <span class="rotulo rotulo--cima" data-parte="mola"><b>Mola de retorno</b></span>
-          <span class="rotulo rotulo--longe" data-parte="bucha"><b>Bucha de latão</b></span>
-          <span class="rotulo rotulo--cima rotulo--longe" data-parte="embolo"><b>Êmbolo</b></span>
-          <span class="rotulo rotulo--longe" data-parte="anel1"><b>Anel de vedação</b></span>
-          <span class="rotulo rotulo--cima rotulo--longe" data-parte="corpo"><b>Corpo</b></span>
+          <span class="rotulo" data-parte="guia"><b>Guia</b></span>
+          <span class="rotulo" data-parte="mola"><b>Mola de retorno</b></span>
+          <span class="rotulo" data-parte="bucha"><b>Bucha de latão</b></span>
+          <span class="rotulo" data-parte="embolo"><b>Êmbolo</b></span>
+          <span class="rotulo" data-parte="anel1"><b>Anel de vedação</b></span>
+          <span class="rotulo" data-parte="corpo"><b>Corpo</b></span>
           <span class="rotulo" data-parte="anel2"><b>Anel de vedação</b></span>
         </div>
       </div>
@@ -408,7 +406,7 @@
     </div>
     <div class="lojas__grade">
       <article class="loja" data-revela>
-        <div class="loja__cab"><p class="loja__regiao">São Paulo · Zona leste</p><h3>Tatuapé</h3></div>
+        <div class="loja__cab loja__cab--tatuape"><p class="loja__regiao">São Paulo · Zona leste</p><h3>Tatuapé</h3></div>
         <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->
         <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
         <address>Rua Cantagalo, 1778, Tatuapé<br>São Paulo, SP, 03319-001</address>
@@ -420,7 +418,7 @@
         </div>
       </article>
       <article class="loja" data-revela>
-        <div class="loja__cab"><p class="loja__regiao">Barueri · Grande SP</p><h3>Alphaville</h3></div>
+        <div class="loja__cab loja__cab--alphaville"><p class="loja__regiao">Barueri · Grande SP</p><h3>Alphaville</h3></div>
         <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->
         <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
         <address>Calçada dos Cravos, 116, Centro Comercial<br>Alphaville, Barueri, SP, 06453-053</address>
@@ -474,6 +472,9 @@
     <p class="rodape__final">© 2026 Decatec, Serviço Autorizado Deca e Hydra.</p>
   </div>
 </footer>
+
+<!-- Água da torneira da abertura: presa à tela, cai pela página toda -->
+<canvas class="agua-tela" aria-hidden="true"></canvas>
 
 <!-- Balão do WhatsApp: único contato geral da página -->
 <button class="balao" type="button" data-contato="zap" data-origem="balao" aria-label="Falar no WhatsApp">

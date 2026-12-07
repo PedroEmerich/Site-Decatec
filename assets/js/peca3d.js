@@ -218,6 +218,12 @@ const ANCORAS = {
   embolo: [0, 6.5, 0.8], anel1: [0, 7.45, 1.03], corpo: [0, 9.0, 0.86], anel2: [0, 10.6, 1.04],
 };
 
+// de que lado do eixo sai cada etiqueta (1 = em cima, -1 = embaixo) e se fica perto (0) ou longe (1)
+const LADO_ROTULO = {
+  parafuso: [-1, 0], guia: [1, 0], mola: [1, 1], bucha: [-1, 0],
+  embolo: [-1, 1], anel1: [1, 0], corpo: [-1, 0], anel2: [1, 1],
+};
+
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function clamp(x, a = 0, b = 1) { return Math.min(b, Math.max(a, x)); }
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -298,9 +304,9 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   function enquadrar(tamanho) {
     const comp = tamanho + 0.6;
     const meia = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const larg = comp * Math.cos(angulo) + 2.4;
-    const alt = comp * Math.sin(angulo) + 2.6;
-    const d = Math.max(larg / 2 / (meia * camera.aspect), alt / 2 / meia) * 1.1;
+    const larg = comp * Math.cos(angulo) + 0.9;
+    const alt = comp * Math.sin(angulo) + 1.9;
+    const d = Math.max(larg / 2 / (meia * camera.aspect), alt / 2 / meia) * 1.03;
     camera.position.set(0, 0.5, d);
     camera.lookAt(0, 0, 0);
   }
@@ -352,28 +358,63 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
     // etiquetas
     const r = palco.getBoundingClientRect();
     const mostrar = clamp((progressoSuave - (FIM_DESMONTE - 0.14)) / 0.12);
-    rotulos.forEach((el) => {
-      const a = ANCORAS[el.dataset.parte];
-      const p = pecas.find((x) => x.nome === el.dataset.parte);
-      tmp.set(a[0], a[1], a[2]);
-      p.obj.localToWorld(tmp);
-      tmp.project(camera);
-      const x = (tmp.x * 0.5 + 0.5) * r.width, y = (-tmp.y * 0.5 + 0.5) * r.height;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      // a etiqueta não sai da tela: só o texto desliza, o ponto fica na peça
-      if (!el._meia) el._meia = (el.firstElementChild.offsetWidth || 140) / 2 + 10; // metade da etiqueta + folga
-      const visivelD = Math.min(r.width, window.innerWidth - r.left); // a borda da tela, se o palco passar dela
-      el.style.setProperty('--dx', (Math.min(Math.max(x, el._meia), visivelD - el._meia) - x).toFixed(1) + 'px');
-      const alvo = umaPorVez ? (pecas.indexOf(p) === ativa ? 1 : 0) : mostrar;
-      const atual = parseFloat(el.style.opacity || 0);
-      el.style.opacity = (umaPorVez ? atual + (alvo - atual) * 0.2 : alvo).toFixed(3);
-    });
+    posicionarRotulos(r, mostrar, ativa);
     aoProgresso && aoProgresso(progressoSuave);
 
     const parado = Math.abs(progresso - progressoSuave) < 0.0005 && Math.abs(mouse.x - mouse.sx) < 0.001
       && Math.abs(mouse.y - mouse.sy) < 0.001 && Math.abs(velRolar) < 0.0002 && !arrastando;
     if (visivel && !(parado && reduzirMovimento)) requestAnimationFrame(quadro); else rodando = false;
   }
+  // ---------- etiquetas ----------
+  // Cada etiqueta sai do ponto da peça numa linha reta, perpendicular ao eixo da peça na tela,
+  // alternando os lados (cima/baixo) e duas alturas. Se bater em outra, afasta mais um pouco.
+  const pontos = rotulos.map(() => ({ x: 0, y: 0 }));
+  rotulos.forEach((el) => {
+    if (!el.querySelector('.rotulo__linha')) el.insertAdjacentHTML('afterbegin', '<i class="rotulo__linha"></i>');
+  });
+  function posicionarRotulos(r, mostrar, ativa) {
+    rotulos.forEach((el, i) => {
+      const a = ANCORAS[el.dataset.parte];
+      const p = pecas.find((x) => x.nome === el.dataset.parte);
+      tmp.set(a[0], a[1], a[2]);
+      p.obj.localToWorld(tmp);
+      tmp.project(camera);
+      pontos[i].x = (tmp.x * 0.5 + 0.5) * r.width; pontos[i].y = (-tmp.y * 0.5 + 0.5) * r.height;
+    });
+    // eixo da peça na tela (do parafuso à ponta) e a normal que aponta para cima
+    const p0 = pontos[0], p1 = pontos[pontos.length - 1];
+    let dx = p1.x - p0.x, dy = p1.y - p0.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    let nx = dy, ny = -dx; if (ny > 0) { nx = -nx; ny = -ny; }
+    const limiteD = Math.min(r.width, window.innerWidth - r.left) - 8, limiteE = Math.max(8, -r.left + 8);
+    const base = umaPorVez ? 64 : 84, degrau = umaPorVez ? 0 : 52;
+    const postas = [];
+    rotulos.forEach((el, i) => {
+      const b = el.lastElementChild;
+      if (!el._w) { el._w = b.offsetWidth || 120; el._h = b.offsetHeight || 30; }
+      const [lado, nivel] = LADO_ROTULO[el.dataset.parte] || [1, 0];
+      const visivel = umaPorVez ? i === ativa : true;
+      let dist = base + nivel * degrau, bx = 0, by = 0;
+      for (let t = 0; t < 5; t++) {
+        bx = pontos[i].x + nx * lado * dist; by = pontos[i].y + ny * lado * dist;
+        // não sai da tela
+        bx = Math.min(Math.max(bx, limiteE + el._w / 2), limiteD - el._w / 2);
+        const bate = visivel && postas.some((q) => Math.abs(q.x - bx) < (q.w + el._w) / 2 + 6 && Math.abs(q.y - by) < (q.h + el._h) / 2 + 4);
+        if (!bate) break;
+        dist += 30;
+      }
+      if (visivel) postas.push({ x: bx, y: by, w: el._w, h: el._h });
+      const lx = bx - pontos[i].x, ly = by - pontos[i].y;
+      el.style.transform = `translate3d(${pontos[i].x.toFixed(1)}px, ${pontos[i].y.toFixed(1)}px, 0)`;
+      el.style.setProperty('--bx', lx.toFixed(1) + 'px');
+      el.style.setProperty('--by', ly.toFixed(1) + 'px');
+      el.style.setProperty('--len', Math.max(0, Math.hypot(lx, ly) - el._h / 2).toFixed(1) + 'px');
+      el.style.setProperty('--ang', Math.atan2(ly, lx).toFixed(4) + 'rad');
+      const alvo = umaPorVez ? (visivel ? 1 : 0) : mostrar;
+      const atual = parseFloat(el.style.opacity || 0);
+      el.style.opacity = (umaPorVez ? atual + (alvo - atual) * 0.2 : alvo).toFixed(3);
+    });
+  }
+
   function pedir() { if (!rodando && visivel) { rodando = true; requestAnimationFrame(quadro); } }
 
   // ---------- entradas ----------
