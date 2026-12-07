@@ -21,10 +21,7 @@
 
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
-<!-- a torneira 3D começa a carregar junto com a página -->
-<link rel="modulepreload" href="assets/js/abertura.js">
-<link rel="modulepreload" href="assets/js/torneira3d.js">
-<link rel="modulepreload" href="assets/vendor/three.module.min.js">
+<link rel="preload" href="assets/video/torneira-fechada.webp" as="image" type="image/webp">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.classList.add('js');</script>
 
@@ -74,10 +71,15 @@
 
 <main id="conteudo">
 
-  <!-- Abertura: torneira 3D com água correndo, sobre uma cozinha desfocada -->
+  <!-- Abertura: vídeo da torneira cascata (abre sozinha, fica ligada; tocar fecha e abre) -->
   <section class="abertura" id="inicio" aria-labelledby="hero-titulo">
-    <div class="abertura__palco" id="palco-torneira" aria-hidden="true">
-      <img class="abertura__cartaz" src="assets/img/torneira-3d.webp" width="1600" height="1000" alt="">
+    <div class="abertura__palco" id="palco-torneira">
+      <button class="torneira" type="button" aria-label="Fechar a torneira">
+        <video class="torneira__v torneira__v--abrir torneira__v--ativo" data-nome="abrir" muted playsinline preload="auto" poster="assets/video/torneira-fechada.webp" width="900" height="1020" aria-hidden="true"></video>
+        <video class="torneira__v torneira__v--ligada" data-nome="ligada" muted playsinline loop preload="auto" poster="assets/video/torneira-ligada.webp" width="900" height="1020" aria-hidden="true"></video>
+        <video class="torneira__v torneira__v--fechar" data-nome="fechar" muted playsinline preload="none" width="900" height="1020" aria-hidden="true"></video>
+        <span class="torneira__dica" aria-hidden="true">Toque para fechar</span>
+      </button>
     </div>
     <div class="abertura__in">
       <p class="selo-vivo"><i aria-hidden="true"></i>Serviço Autorizado Deca e Hydra</p>
@@ -460,8 +462,6 @@
   </div>
 </footer>
 
-<!-- Água da torneira da abertura: presa à tela, cai pela página toda -->
-<canvas class="agua-tela" aria-hidden="true"></canvas>
 
 <!-- Balão do WhatsApp: único contato geral da página -->
 <button class="balao" type="button" data-contato="zap" data-origem="balao" aria-label="Falar no WhatsApp">
@@ -487,7 +487,7 @@
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/carrinho.js" defer></script>
 <script src="assets/js/efeitos.js" defer></script>
-<script type="module" src="assets/js/abertura.js"></script>
+<script src="assets/js/abertura.js" defer></script>
 <script type="module" src="assets/js/estudio.js"></script>
 </body>
 </html>
