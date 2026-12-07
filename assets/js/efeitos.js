@@ -1,21 +1,52 @@
-// Decatec — detalhes de cursor e scroll. Só com mouse e sem "menos movimento".
+// Decatec — detalhes de movimento: entrada ao rolar, números que contam, cursor e cards.
+// Com "menos movimento" ligado, nada disso roda e tudo aparece pronto.
 (() => {
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouseFino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (reduzir) return;
 
-  // ---- linha de "Como funciona" enche conforme a pessoa rola ----
+  // ---- blocos entram suaves quando chegam na tela ----
+  const revela = document.querySelectorAll('[data-revela]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('visivel'); io.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    revela.forEach((el) => io.observe(el));
+    // foco de teclado num bloco ainda escondido: mostra na hora
+    document.addEventListener('focusin', (e) => { const b = e.target.closest('[data-revela]'); if (b) b.classList.add('visivel'); });
+  } else revela.forEach((el) => el.classList.add('visivel'));
+
+  // ---- números contam até o valor (o valor final já está no HTML) ----
+  const fmt = new Intl.NumberFormat('pt-BR');
+  const contar = (el) => {
+    const fim = +el.dataset.conta, t0 = performance.now(), dur = 1400;
+    const passo = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = fmt.format(Math.round(fim * e));
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+  if ('IntersectionObserver' in window) {
+    const ioN = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (en.isIntersecting) { contar(en.target); ioN.unobserve(en.target); }
+    }), { threshold: 0.6 });
+    document.querySelectorAll('[data-conta]').forEach((el) => ioN.observe(el));
+  }
+
+  // ---- trilho de "Como funciona" enche conforme a pessoa rola ----
   const passos = document.querySelector('.passos');
-  if (passos && !reduzir) {
+  if (passos) {
     const atualizar = () => {
       const r = passos.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.85 - r.top) / (r.height + window.innerHeight * 0.35)));
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.8 - r.top) / (r.height * 0.9)));
       passos.style.setProperty('--enche', p.toFixed(3));
     };
     window.addEventListener('scroll', () => requestAnimationFrame(atualizar), { passive: true });
     atualizar();
   }
 
-  if (!mouseFino || reduzir) return;
+  if (!mouseFino) return;
 
   // ---- anel que segue o cursor (o cursor normal continua visível) ----
   const anel = document.createElement('div');
@@ -28,9 +59,9 @@
 
   document.addEventListener('pointermove', (e) => {
     x = e.clientX; y = e.clientY;
-    const alvo = e.target.closest('a, button, input, .estudio__palco, .item');
+    const alvo = e.target.closest('a, button, input, .estudio__palco');
     const palco = alvo && alvo.classList.contains('estudio__palco');
-    anel.classList.toggle('cursor--link', !!alvo && !palco && !alvo.classList.contains('item'));
+    anel.classList.toggle('cursor--link', !!alvo && !palco);
     anel.classList.toggle('cursor--palco', !!palco);
     txt.textContent = palco ? 'Arraste para girar' : '';
     if (!ativo) { ativo = true; anel.classList.add('cursor--on'); requestAnimationFrame(mover); }
@@ -45,31 +76,18 @@
     if (Math.abs(x - ax) + Math.abs(y - ay) > 0.3) requestAnimationFrame(mover); else ativo = false;
   }
 
-  // ---- foto grande da peça segue o cursor na lista ----
-  const lista = document.getElementById('lista');
-  if (lista) {
-    const previa = document.createElement('div');
-    previa.className = 'previa';
-    previa.setAttribute('aria-hidden', 'true');
-    previa.innerHTML = '<img alt=""><span></span>';
-    document.body.appendChild(previa);
-    const img = previa.querySelector('img'), cod = previa.querySelector('span');
-    let px = 0, py = 0, qx = 0, qy = 0, rodando = false;
-    const passo = () => {
-      qx += (px - qx) * 0.18; qy += (py - qy) * 0.18;
-      previa.style.transform = `translate3d(${qx + 28}px, ${qy - 90}px, 0)`;
-      if (Math.abs(px - qx) + Math.abs(py - qy) > 0.3) requestAnimationFrame(passo); else rodando = false;
-    };
-    lista.addEventListener('pointermove', (e) => {
-      const li = e.target.closest('.item');
-      if (!li || e.target.closest('.btn')) { previa.classList.remove('previa--on'); return; }
-      const foto = li.querySelector('img');
-      if (img.getAttribute('src') !== foto.getAttribute('src')) img.src = foto.src;
-      cod.textContent = "cód. " + (li.querySelector(".item__cod")?.textContent || "");
-      px = e.clientX; py = e.clientY;
-      if (!previa.classList.contains('previa--on')) { qx = px; qy = py; previa.classList.add('previa--on'); }
-      if (!rodando) { rodando = true; requestAnimationFrame(passo); }
+  // ---- card inclina para o mouse e a luz segue o cursor ----
+  document.querySelectorAll('.card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--ry', ((px - 0.5) * 8).toFixed(2) + 'deg');
+      card.style.setProperty('--rx', ((0.5 - py) * 8).toFixed(2) + 'deg');
+      card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+      card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
     });
-    lista.addEventListener('pointerleave', () => previa.classList.remove('previa--on'));
-  }
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
+    });
+  });
 })();
