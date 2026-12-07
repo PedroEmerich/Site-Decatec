@@ -25,7 +25,20 @@ assets/css/site.css
 assets/js/site.js     escolha da loja (WhatsApp/telefone) e busca na lista
 assets/fonts/         Archivo
 assets/img/           logo, fotos das peças (do site atual), og.png, favicon
+404.html              página de erro com saída para início e WhatsApp
+vercel.json           URLs limpas e cache (fonte 1 ano, imagem 30 dias, CSS/JS sempre revalida)
+robots.txt, sitemap.xml
 ```
+
+## Publicar na Vercel
+
+Importe o repositório na Vercel com **Framework Preset: Other**, sem comando de build
+e com a raiz como pasta de saída. O `vercel.json` já cuida do resto.
+
+**Atenção antes de apontar o domínio `decatec.com.br` para a Vercel:** os links do rodapé
+e das categorias apontam para páginas da loja antiga nesse mesmo domínio. Quando o domínio
+mudar, essas páginas deixam de existir. Antes disso é preciso decidir se a loja antiga vai
+para um subdomínio (ex.: `loja.decatec.com.br`) ou se ganha páginas novas.
 
 ## Para ver
 

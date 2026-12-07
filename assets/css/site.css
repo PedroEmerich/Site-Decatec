@@ -131,6 +131,11 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 .hero__desenho { margin: 0; }
 .hero__desenho svg { width: 100%; max-width: 32rem; }
+@media (max-width: 39.99rem) {
+  .hero { gap: 1.5rem; }
+  .hero__desenho svg { max-width: 17rem; max-height: 46svh; }
+  .hero__desenho figcaption { max-width: 22rem; }
+}
 .hero__desenho figcaption {
   margin-top: .5rem; max-width: 30rem;
   font-size: var(--fs-pequeno); color: var(--cinza);
