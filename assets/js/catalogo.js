@@ -112,7 +112,6 @@
         rot(); caixa.appendChild(b);
       }
     });
-    montarAtalhos();
   }
   form.addEventListener('change', (e) => {
     const i = e.target; if (!i.name) return;
@@ -122,29 +121,6 @@
     aplicar(true);
   });
 
-  // atalhos de categoria no topo (um por vez)
-  const atalhos = document.querySelector('.atalhos');
-  function montarAtalhos() {
-    atalhos.innerHTML = '';
-    const todos = document.createElement('button');
-    todos.type = 'button'; todos.className = 'atalho'; todos.dataset.cat = '';
-    todos.innerHTML = `Todas <span>${pecas.length}</span>`;
-    atalhos.appendChild(todos);
-    opcoesDe('cat').forEach((v) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'atalho'; b.dataset.cat = v;
-      b.innerHTML = `${nomeDe('cat', v)} <span>${pecas.filter((p) => p.cat.includes(v)).length}</span>`;
-      atalhos.appendChild(b);
-    });
-  }
-  atalhos.addEventListener('click', (e) => {
-    const b = e.target.closest('.atalho'); if (!b) return;
-    est.cat.clear(); if (b.dataset.cat) est.cat.add(b.dataset.cat);
-    est.limite = POR_VEZ;
-    form.querySelectorAll('input[name="cat"]').forEach((i) => { i.checked = est.cat.has(i.value); });
-    aplicar(true);
-    document.getElementById('resultados').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  });
 
   // ---------- busca ----------
   const campo = document.getElementById('q');
@@ -200,7 +176,6 @@
       i.checked = est[i.name].has(i.value);
       l.classList.toggle('op--zero', n === 0 && !i.checked);
     });
-    atalhos.querySelectorAll('.atalho').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat ? (est.cat.size === 1 && est.cat.has(b.dataset.cat)) : !est.cat.size));
 
     // total e aviso para leitor de tela
     const n = visiveis.length;

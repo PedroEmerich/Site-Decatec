@@ -1,4 +1,5 @@
-// Decatec — abertura: liga o scroll à desmontagem da peça 3D.
+// Decatec — "Mande uma foto": liga o scroll à desmontagem da peça 3D.
+// A peça já começa a abrir enquanto a seção entra na tela; o texto não muda.
 // Sem WebGL, ou com "menos movimento", fica a foto do modelo e a página rola normal.
 const secao = document.querySelector('.estudio');
 const palco = document.getElementById('palco');
@@ -11,18 +12,19 @@ function temWebGL() {
   } catch (_) { return false; }
 }
 
-// progresso de 0 a 1 enquanto a seção presa passa pela tela
+// progresso de 0 a 1: começa quando o topo da seção passa de 45% da tela
+// e termina quando a parte presa acaba de passar
+const ENTRADA = 0.45;
 function progressoDaSecao() {
   const r = secao.getBoundingClientRect();
-  const curso = r.height - window.innerHeight;
-  return curso > 0 ? Math.min(1, Math.max(0, -r.top / curso)) : 0;
+  const curso = Math.max(0, r.height - window.innerHeight);
+  const total = window.innerHeight * ENTRADA + curso;
+  return Math.min(1, Math.max(0, (window.innerHeight * ENTRADA - r.top) / total));
 }
 
 function aplicarEstado(p) {
   secao.style.setProperty('--p', p.toFixed(4));
-  // a peça termina de abrir na metade do curso (FIM_DESMONTE); o texto troca um pouco antes
-  secao.dataset.passo = p > 0.4 ? '2' : '1';
-  secao.classList.toggle('estudio--aberta', p > 0.42);
+  secao.classList.toggle('estudio--aberta', p > 0.62);
 }
 
 async function iniciar() {
@@ -68,13 +70,6 @@ async function iniciar() {
   // o canvas aparece por cima da foto quando o primeiro quadro estiver pronto
   requestAnimationFrame(() => requestAnimationFrame(() => secao.classList.add('estudio--3d')));
 
-  // teclado: o foco leva a página até o texto certo
-  const irPara = (f) => {
-    const r = secao.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + r.top + (r.height - window.innerHeight) * f, behavior: 'instant' });
-  };
-  secao.querySelector('.estudio__passo--2').addEventListener('focusin', () => { if (progressoDaSecao() < 0.45) irPara(0.6); });
-  secao.querySelector('.estudio__passo--1').addEventListener('focusin', () => { if (progressoDaSecao() > 0.38) irPara(0); });
 }
 
 iniciar();
