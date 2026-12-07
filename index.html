@@ -59,10 +59,10 @@
     <nav class="topo__nav" aria-label="Principal">
       <a href="#problemas">Qual é o problema?</a>
       <a href="#pecas">Peças</a>
+      <a href="catalogo.html">Catálogo completo</a>
       <a href="#tecnico">Serviço técnico</a>
       <a href="#lojas">Lojas</a>
     </nav>
-    <button class="btn btn--zap topo__zap" type="button" data-contato="zap" data-origem="topo">Falar no WhatsApp</button>
   </div>
 </header>
 
@@ -76,10 +76,6 @@
           <p class="selo-vivo"><i aria-hidden="true"></i>Serviço Autorizado Deca e Hydra</p>
           <h1 id="hero-titulo">Peças originais e conserto <span class="brilho">Deca e Hydra</span></h1>
           <p class="estudio__sub">Há mais de 24 anos vendemos a peça certa para todo o Brasil e consertamos na sua casa ou empresa, em São Paulo e Alphaville.</p>
-          <div class="estudio__acoes">
-            <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-origem="abertura">Falar no WhatsApp</button>
-            <a class="btn btn--vidro btn--grande" href="#problemas">Descobrir minha peça</a>
-          </div>
           <ul class="estudio__provas">
             <li><b>24+</b> anos</li>
             <li><b>2.000+</b> peças originais</li>
@@ -176,7 +172,7 @@
           </ul>
           <div class="sintoma__acoes">
             <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="sintoma-descarga" data-msg="Olá! Vim pelo site. Quero um técnico para: descarga vazando ou não para.">Chamar técnico para isso</button>
-            <a class="link-forte" href="https://www.decatec.com.br/produto/valvula-hydra-caixa-acoplada">Ver todas as peças de descarga</a>
+            <a class="link-forte" href="catalogo.html?cat=descarga">Ver todas as peças de descarga</a>
           </div>
         </div>
         <div class="sintoma" role="tabpanel" id="sint-botao" aria-labelledby="aba-botao" tabindex="0">
@@ -205,7 +201,7 @@
           </ul>
           <div class="sintoma__acoes">
             <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="sintoma-registro" data-msg="Olá! Vim pelo site. Quero um técnico para: registro pingando ou duro.">Chamar técnico para isso</button>
-            <a class="link-forte" href="https://www.decatec.com.br/produto/registro-pressao-e-gaveta">Ver todas as peças de registro</a>
+            <a class="link-forte" href="catalogo.html?cat=registros">Ver todas as peças de registro</a>
           </div>
         </div>
         <div class="sintoma" role="tabpanel" id="sint-torneira" aria-labelledby="aba-torneira" tabindex="0">
@@ -219,7 +215,7 @@
           </ul>
           <div class="sintoma__acoes">
             <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="sintoma-torneira" data-msg="Olá! Vim pelo site. Quero um técnico para: torneira ou misturador vazando.">Chamar técnico para isso</button>
-            <a class="link-forte" href="https://www.decatec.com.br/produto/torneiras-registros-misturadores-">Ver todas as peças de torneira</a>
+            <a class="link-forte" href="catalogo.html?cat=torneiras">Ver todas as peças de torneira</a>
           </div>
         </div>
         <div class="sintoma" role="tabpanel" id="sint-reforma" aria-labelledby="aba-reforma" tabindex="0">
@@ -233,7 +229,7 @@
           </ul>
           <div class="sintoma__acoes">
             <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="sintoma-reforma" data-msg="Olá! Vim pelo site. Quero um técnico para: reforma: registro fundo ou de outra marca.">Chamar técnico para isso</button>
-            <a class="link-forte" href="https://www.decatec.com.br/produto/basicos-residenciais">Ver vedações e acessórios</a>
+            <a class="link-forte" href="catalogo.html?cat=basicos">Ver vedações e acessórios</a>
           </div>
         </div>
         <div class="sintoma" role="tabpanel" id="sint-outros" aria-labelledby="aba-outros" tabindex="0">
@@ -241,9 +237,9 @@
           <h3>Temos peça para eles também</h3>
           <p class="sintoma__txt">São mais de 2.000 peças originais. Escolha a categoria ou mande uma foto pelo WhatsApp, que a gente acha a sua.</p>
           <ul class="sintoma__cats">
-            <li><a href="https://www.decatec.com.br/produto/duchas">Chuveiros e duchas</a></li>
-            <li><a href="https://www.decatec.com.br/produto/sifoes-cozinha-e-lavatorio">Sifões e ralos</a></li>
-            <li><a href="https://www.decatec.com.br/produto/caixa-acoplada-deca">Caixa acoplada</a></li>
+            <li><a href="catalogo.html?cat=duchas">Chuveiros e duchas</a></li>
+            <li><a href="catalogo.html?cat=sifoes">Sifões e ralos</a></li>
+            <li><a href="catalogo.html?cat=caixa-acoplada">Caixa acoplada</a></li>
           </ul>
           <div class="sintoma__acoes">
             <button class="btn btn--marinho" type="button" data-contato="zap" data-origem="sintoma-outros" data-msg="Olá! Vim pelo site. Quero um técnico para: chuveiro, sifão ou caixa acoplada.">Chamar técnico para isso</button>
@@ -369,24 +365,7 @@
       <button class="btn btn--zap" type="button" data-contato="zap" data-direto data-origem="busca-vazia" id="vazio-zap">Perguntar no WhatsApp</button>
     </div>
 
-    <p class="pecas__pe">Preço sob consulta, respondido pelo WhatsApp em horário comercial. <a class="link-forte" href="https://www.decatec.com.br/produto/basicos-residenciais">Ver todas as 2.000+ peças</a></p>
-  </section>
-
-  <!-- Autorizado: números -->
-  <section class="autorizado" aria-labelledby="aut-titulo">
-    <div class="autorizado__in">
-      <div class="cab cab--claro" data-revela>
-        <p class="olho">Por que a Decatec</p>
-        <h2 id="aut-titulo">Serviço Autorizado Deca e Hydra há mais de 24 anos</h2>
-        <p class="cab__txt">Autorizado quer dizer peça original de fábrica e técnico treinado nas duas marcas. A gente conhece cada válvula, registro e torneira por dentro.</p>
-      </div>
-      <dl class="numeros" data-revela>
-        <div><dt>anos de Serviço Autorizado</dt><dd><span data-conta="24">24</span>+</dd></div>
-        <div><dt>peças originais em catálogo</dt><dd><span data-conta="2000">2.000</span>+</dd></div>
-        <div><dt>lojas: Tatuapé e Alphaville</dt><dd><span data-conta="2">2</span></dd></div>
-        <div><dt>envio para qualquer cidade</dt><dd>Brasil</dd></div>
-      </dl>
-    </div>
+    <p class="pecas__pe">Preço sob consulta, respondido pelo WhatsApp em horário comercial. <a class="link-forte" href="catalogo.html">Ver o catálogo completo</a></p>
   </section>
 
   <!-- Serviço técnico -->
@@ -458,8 +437,8 @@
       <div class="foto__texto" data-revela>
         <p class="olho olho--claro">Não sabe o nome da peça?</p>
         <h2 id="foto-titulo">Mande uma foto. A gente identifica.</h2>
-        <p>Tire uma foto da peça ou do lugar onde ela fica e mande no WhatsApp. Respondemos com o código e o preço.</p>
-        <button class="btn btn--zap btn--grande" type="button" data-contato="zap" data-direto data-origem="foto" data-msg="Olá! Vim pelo site. Não sei qual é a minha peça. Posso mandar uma foto?">Mandar foto pelo WhatsApp</button>
+        <p>Tire uma foto da peça ou do lugar onde ela fica e mande pelo balão do WhatsApp, no canto da tela. Respondemos com o código e o preço.</p>
+        <a class="link-claro foto__link" href="catalogo.html">Ou procure no catálogo completo</a>
       </div>
       <img class="foto__peca" src="assets/img/acionador-3d-aberto.webp" width="1200" height="700" loading="lazy" alt="">
     </div>
@@ -475,12 +454,12 @@
     <nav aria-label="Peças">
       <h2>Peças</h2>
       <ul>
-        <li><a href="https://www.decatec.com.br/produto/valvula-hydra-caixa-acoplada">Descarga</a></li>
-        <li><a href="https://www.decatec.com.br/produto/registro-pressao-e-gaveta">Registros</a></li>
-        <li><a href="https://www.decatec.com.br/produto/torneiras-registros-misturadores-">Torneiras e misturadores</a></li>
-        <li><a href="https://www.decatec.com.br/produto/duchas">Chuveiros e duchas</a></li>
-        <li><a href="https://www.decatec.com.br/produto/sifoes-cozinha-e-lavatorio">Sifões e ralos</a></li>
-        <li><a href="https://www.decatec.com.br/produto/basicos-residenciais">Vedações e acessórios</a></li>
+        <li><a href="catalogo.html?cat=descarga">Descarga</a></li>
+        <li><a href="catalogo.html?cat=registros">Registros</a></li>
+        <li><a href="catalogo.html?cat=torneiras">Torneiras e misturadores</a></li>
+        <li><a href="catalogo.html?cat=duchas">Chuveiros e duchas</a></li>
+        <li><a href="catalogo.html?cat=sifoes">Sifões e ralos</a></li>
+        <li><a href="catalogo.html?cat=basicos">Vedações e acessórios</a></li>
       </ul>
     </nav>
     <nav aria-label="Decatec">
@@ -505,11 +484,11 @@
   </div>
 </footer>
 
-<!-- Barra fixa no celular -->
-<aside class="barra" aria-label="Contato rápido">
-  <button class="btn btn--zap" type="button" data-contato="zap" data-origem="barra">WhatsApp</button>
-  <button class="btn btn--marinho" type="button" data-contato="tel" data-origem="barra">Ligar</button>
-</aside>
+<!-- Balão do WhatsApp: único contato geral da página -->
+<button class="balao" type="button" data-contato="zap" data-origem="balao" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 6.9L3 29l6.5-2c1.9 1 4.1 1.6 6.5 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3Zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.2-3.9 1.2 1.3-3.7-.3-.4a10.3 10.3 0 0 1-1.7-5.7C5.2 10 10 5.3 16 5.3S26.8 10 26.8 15.8 22 26.3 16 26.3Zm5.9-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8 0 1.6 1.2 3.2 1.4 3.4.2.2 2.4 3.7 5.8 5.1 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"/></svg>
+  <span class="balao__dica" aria-hidden="true">Fale com a gente</span>
+</button>
 
 <!-- Escolha da loja -->
 <dialog class="escolha" id="escolha" aria-labelledby="escolha-titulo">
