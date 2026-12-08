@@ -93,8 +93,8 @@
   });
 
   // fora da tela, o laço para (poupa bateria); ao voltar, continua de onde estava
-  new IntersectionObserver(([e]) => {
-    visivel = e.isIntersecting;
+  new IntersectionObserver((es) => {
+    visivel = es[es.length - 1].isIntersecting;
     if (estado !== 'ligada') return;
     if (visivel) v.ligada.play().catch(() => {}); else v.ligada.pause();
   }).observe(botao);
