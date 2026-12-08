@@ -4,7 +4,7 @@
 .pagina-catalogo { background: #EEF3F6; }
 .sem-rolar { overflow: hidden; }
 .sem-rolar .cat__corpo { z-index: 90; } /* gaveta aberta fica por cima de tudo */
-.sem-rolar .balao { display: none; }
+.sem-rolar .balao, .sem-rolar .atalhos { display: none; }
 .topo__nav a[aria-current="page"] { color: var(--branco); border-color: var(--latao-claro); }
 
 /* ---------- topo escuro com busca ---------- */

@@ -222,3 +222,9 @@ Não usa cookies. Fora da Vercel (ou no `localhost`) o script não carrega e nad
 - Horário das lojas e CNPJ para o rodapé.
 - A loja online antiga tem **195 peças**, não 2.000+. Se o número 2.000+ vale para o estoque das lojas, ok; se não, trocar no site.
 - Preço: o catálogo não mostra preço (a loja antiga também não tinha em todos). Hoje é "Comprar" (ou o carrinho) pelo WhatsApp, e a loja responde com o preço.
+
+## Shopee e Mercado Livre
+
+Dois botões redondos em cima do balão do WhatsApp (canto de baixo à direita), em `index.html` e `catalogo.html`:
+- Shopee: https://shopee.com.br/decatec_alpha (ícone do Simple Icons, CC0)
+- Mercado Livre: https://lista.mercadolivre.com.br/_CustId_429953201 (ícone do Arcticons, CC BY-SA 4.0)
