@@ -119,4 +119,22 @@
       if (prox) prox.focus(); // leva o foco à primeira peça que apareceu
     });
   }
+
+  // números da abertura: contam de 0 até o valor ao carregar a página
+  const contas = [...document.querySelectorAll('[data-conta]')];
+  if (contas.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fmt = (n) => n.toLocaleString('pt-BR');
+    // guarda a largura final para o número não empurrar o resto enquanto conta
+    contas.forEach((el) => { el.style.minWidth = el.getBoundingClientRect().width + 'px'; el.textContent = '0'; });
+    const DUR = 1800;
+    let t0 = 0;
+    const passo = (t) => {
+      if (!t0) t0 = t;
+      const p = Math.min(1, (t - t0) / DUR);
+      const e = 1 - Math.pow(1 - p, 3);
+      contas.forEach((el) => { el.textContent = fmt(Math.round(+el.dataset.conta * e)); });
+      if (p < 1) requestAnimationFrame(passo);
+    };
+    setTimeout(() => requestAnimationFrame(passo), 350);
+  }
 })();
