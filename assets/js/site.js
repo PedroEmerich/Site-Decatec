@@ -137,4 +137,56 @@
     };
     setTimeout(() => requestAnimationFrame(passo), 350);
   }
+
+  // menu do celular: o botão abre e fecha a folha com as seções
+  const topo = document.querySelector('.topo');
+  const botaoMenu = document.querySelector('.topo__menu');
+  if (topo && botaoMenu) {
+    const rotuloMenu = botaoMenu.querySelector('.sr');
+    const menu = (abrir) => {
+      topo.classList.toggle('topo--aberto', abrir);
+      botaoMenu.setAttribute('aria-expanded', String(abrir));
+      rotuloMenu.textContent = abrir ? 'Fechar menu' : 'Abrir menu';
+    };
+    botaoMenu.addEventListener('click', () => menu(!topo.classList.contains('topo--aberto')));
+    topo.querySelectorAll('.topo__nav a').forEach((a) => a.addEventListener('click', () => menu(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && topo.classList.contains('topo--aberto')) { menu(false); botaoMenu.focus(); }
+    });
+    document.addEventListener('click', (e) => { if (!topo.contains(e.target)) menu(false); });
+    window.matchMedia('(min-width: 60rem)').addEventListener('change', () => menu(false));
+  }
+
+  // faixas que deslizam: bolinhas embaixo dizem qual cartão está na tela e levam até ele
+  const estreita = window.matchMedia('(max-width: 39.99rem)');
+  document.querySelectorAll('.deslizar').forEach((faixa) => {
+    const itens = [...faixa.children];
+    if (itens.length < 2) return;
+    const pontos = document.createElement('div');
+    pontos.className = 'pontos';
+    // posição do cartão dentro da faixa (já contando a rolagem)
+    const lugar = (item) => item.getBoundingClientRect().left - faixa.getBoundingClientRect().left + faixa.scrollLeft;
+    const botoes = itens.map((item, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Ver ${i + 1} de ${itens.length}`);
+      b.addEventListener('click', () => faixa.scrollTo({ left: lugar(item) - parseFloat(getComputedStyle(faixa).paddingLeft), behavior: 'smooth' }));
+      pontos.appendChild(b);
+      return b;
+    });
+    faixa.after(pontos);
+    // faixa sem link dentro: dá para rolar pelo teclado também
+    if (!faixa.querySelector('a, button')) faixa.tabIndex = 0;
+    const marcar = () => {
+      const meio = faixa.scrollLeft + faixa.clientWidth / 2;
+      let atual = 0;
+      itens.forEach((item, i) => { if (lugar(item) <= meio) atual = i; });
+      if (faixa.scrollLeft + faixa.clientWidth >= faixa.scrollWidth - 4) atual = itens.length - 1;
+      botoes.forEach((b, i) => b.setAttribute('aria-current', String(i === atual)));
+    };
+    let pedido = false;
+    faixa.addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(() => { pedido = false; marcar(); }); } }, { passive: true });
+    estreita.addEventListener('change', marcar);
+    marcar();
+  });
 })();

@@ -87,6 +87,18 @@ ou serviço ("Comprar", "Chamar técnico", "Pedir orçamento") e os das lojas.
 **Menu do topo**: um link para cada parte da página e, no fim, o botão branco **Catálogo de peças**.
 No celular, o botão fica ao lado do logo e os links passam de lado.
 
+## Celular
+
+- **Menu de botão**: topo fixo e baixo com logo, "Catálogo de peças" e o botão de três riscos.
+  Ele abre uma folha com as seções em blocos numerados (01 a 06). Fecha ao tocar num link,
+  fora do menu ou com Esc. Vale também no catálogo.
+- **Faixas que deslizam** (telas < 640 px): as duas portas, os três passos do serviço técnico e
+  as duas lojas ficam lado a lado e passam para o lado com o dedo. O próximo cartão aparece na
+  borda, e bolinhas embaixo mostram onde a pessoa está (tocar leva ao cartão).
+- **Centro**: abertura, títulos de seção, "Mande uma foto", empresas e rodapé ficam centralizados
+  no celular. Textos longos (sintomas, cartões) continuam alinhados à esquerda, para ler melhor.
+- Rodapé: "Peças" à esquerda; "Decatec" e "Ajuda" empilhadas à direita.
+
 ## Comprar e carrinho
 
 Cada peça (no catálogo e em "Peças mais procuradas") tem **Comprar** e o ícone de carrinho.
