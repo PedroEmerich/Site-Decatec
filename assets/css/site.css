@@ -45,7 +45,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; scroll-padding-bottom: 6rem; /* o balão não cobre o foco */ }
+/* Safari 26 (iPhone) ignora o theme-color e pinta a faixa do relógio/bateria com o fundo do html:
+   fundo azul-noite aqui (o body continua claro) deixa a faixa igual ao topo, sem emenda */
+html { background: var(--noite); -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; scroll-padding-bottom: 6rem; /* o balão não cobre o foco */ }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (min-width: 60rem) { html { scroll-padding-top: 6.5rem; scroll-padding-bottom: 1rem; } }
 body {
@@ -1077,7 +1079,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   html { scroll-padding-top: calc(var(--topo-h) + .75rem); }
 
   /* topo fixo e baixo: logo, catálogo e o botão do menu */
-  .js .topo { position: sticky; top: 0; height: var(--topo-h); background: rgba(8, 26, 43, .96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .js .topo { position: sticky; top: 0; height: var(--topo-h); background: var(--noite); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .js .topo__in { height: 100%; padding-top: 0; grid-template-columns: auto 1fr auto; gap: .75rem; }
   .js .topo__logo img { width: 8.25rem; }
   .js .topo__catalogo { grid-column: 2; font-size: .8125rem; padding: .5rem .9rem; }
