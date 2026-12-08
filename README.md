@@ -58,12 +58,23 @@ A peça fica parada (não gira sozinha nem com o mouse), para as etiquetas não 
 - Three.js r170 em `assets/vendor/` (licença MIT). Só carrega depois que a página abriu.
 - Sem WebGL ou com "reduzir movimento": foto do modelo aberto (`assets/img/acionador-3d-aberto.webp`).
 - Etiquetas: cada peça tem um lado fixo (acima ou abaixo do eixo), com linha até um ponto na peça.
-  Se duas se encostam, a de cima sobe. No celular aparece uma etiqueta por vez.
+  Se duas se encostam, a de cima sobe. No celular aparecem todas, mais perto da peça.
 
-## Lojas
+## Loja (Alphaville)
 
-O topo de cada cartão de loja usa a foto da fachada (`assets/img/lojas/tatuape.webp` e
-`alphaville.webp`), escurecida de leve embaixo para o nome ficar legível.
+O site é da loja de Alphaville. A seção "Nossa loja em Alphaville" é um cartão só:
+foto da fachada e dados à esquerda (`assets/img/lojas/alphaville.webp`), mapa do Google à direita
+e, embaixo do mapa, os botões **Abrir no Google Maps** e **Abrir no Waze** (rota até a Calçada dos Cravos, 116).
+
+### Caminho de drone
+
+Logo abaixo do cartão, "O caminho até a loja, de drone": uma tela de vídeo e 4 trechos em forma de rota.
+Tocar num trecho mostra o vídeo dele; "Ver o caminho inteiro" toca os 4 em sequência e marca cada trecho visto.
+Sem vídeos, aparece "Vídeos do drone em breve".
+
+Para pôr os vídeos: pela área administrativa (aba **Caminho de drone**) ou, sem banco,
+preenchendo `data-video="assets/video/caminho-1.mp4"` em cada `.trecho` do `index.html`.
+Dica: MP4 de 720p, até ~15 MB cada, sem áudio.
 
 ## Fundos
 
@@ -182,16 +193,15 @@ python3 -m http.server 8000
 
 ## Como funciona
 
-- **Pedido de peça vai direto para o WhatsApp do Tatuapé**, sem perguntar a loja:
-  "Comprar", o carrinho e "Mande uma foto".
-  A mensagem já leva o nome e o código da peça. Para trocar a loja, mude `LOJA_PECAS` em `assets/js/site.js`.
-- Contato geral, visita técnica, orçamento e "Ligar" abrem a escolha entre **Tatuapé** e **Alphaville**.
+- **Tudo vai para o WhatsApp de Alphaville** (11) 96407-8794, sem perguntar loja:
+  "Comprar", o carrinho, "Mande uma foto" e o balão. A mensagem já leva o nome e o código da peça.
+  Para trocar o número, mude `LOJA` em `assets/js/site.js`.
+- "Ligar" chama (11) 4195-8226.
 - No celular, uma barra fixa embaixo tem **WhatsApp** e **Ligar**.
-- Os links de categoria ainda apontam para a loja atual (`decatec.com.br/produto/...`).
 
-## Horário das lojas
+## Horário da loja
 
-Cada loja tem uma linha de horário pronta e escondida no `index.html`:
+A loja tem uma linha de horário pronta e escondida no `index.html`:
 
 ```html
 <p class="loja__horario" hidden><strong>Horário:</strong> [preencher]</p>
@@ -228,3 +238,35 @@ Não usa cookies. Fora da Vercel (ou no `localhost`) o script não carrega e nad
 Dois botões redondos em cima do balão do WhatsApp (canto de baixo à direita), em `index.html` e `catalogo.html`:
 - Shopee: https://shopee.com.br/decatec_alpha (ícone do Simple Icons, CC0)
 - Mercado Livre: https://lista.mercadolivre.com.br/_CustId_429953201 (ícone do Arcticons, CC BY-SA 4.0)
+
+## Área administrativa (`admin.html`)
+
+Link discreto "Área da loja" no rodapé. Lá o dono entra com e-mail e senha e:
+- cria peça nova, edita as que existem (nome, código, marca, tipo, categorias, linha, bitola, descrição);
+- envia fotos (a primeira é a capa; são reduzidas para 1200 px em WebP) e vídeos (MP4 até 50 MB ou link do YouTube);
+- **inativa** a peça sem estoque (some do catálogo na hora) e reativa depois;
+- **exclui** só peça inativa, com confirmação (apaga também as fotos e vídeos enviados);
+- troca os 4 vídeos do caminho de drone.
+
+No catálogo, o detalhe da peça mostra as fotos extras e os vídeos numa faixa embaixo da foto.
+
+### Banco: Supabase (grátis)
+
+Enquanto o banco não é ligado, a área abre em **modo demonstração**: senha `demo`, tudo fica salvo só no
+navegador de quem testou (os clientes continuam vendo o catálogo fixo). Para ligar de verdade:
+
+1. Crie uma conta em supabase.com e um projeto (região São Paulo).
+2. SQL Editor → cole e rode `supabase/esquema.sql`; depois rode `supabase/pecas.sql` (as 195 peças de hoje).
+3. Authentication → Users → **Add user**: e-mail e senha do dono (marque "Auto Confirm User").
+4. SQL Editor → dê acesso a esse login (troque o e-mail):
+   `insert into public.admins (user_id) select id from auth.users where email = 'dono@decatec.com.br';`
+5. Project Settings → API: copie **Project URL** e a chave **anon public** para `assets/js/config.js`.
+6. Authentication → URL Configuration: ponha o endereço do site em "Site URL".
+
+Segurança: a chave do `config.js` é pública por natureza. Quem protege são as regras do banco
+(`esquema.sql`): visitante só lê peças ativas; só quem está na tabela `admins` cria, edita, envia arquivos e exclui,
+e o banco recusa excluir peça ativa. As regras foram testadas num Postgres local imitando o Supabase.
+
+Com o banco ligado, o catálogo lê as peças dele (os cartões fixos do HTML ficam só para buscadores e quem
+está sem JavaScript). Se o banco demorar mais de 6 s, o catálogo fixo continua valendo.
+`ferramentas/gerar_pecas_sql.py` refaz `supabase/pecas.sql` a partir de `assets/data/catalogo.json`.

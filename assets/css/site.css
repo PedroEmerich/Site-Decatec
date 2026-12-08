@@ -781,7 +781,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* =========================================================
    Lojas
    ========================================================= */
-.lojas__grade { margin-top: 2.25rem; display: grid; gap: 1.25rem; }
 .loja {
   overflow: hidden; border-radius: var(--raio-g); background: var(--branco);
   box-shadow: var(--sombra-card), inset 0 0 0 1px rgba(15, 53, 83, .06);
@@ -795,7 +794,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   background-color: var(--noite); background-size: cover; background-repeat: no-repeat;
 }
 /* foto da fachada, escurecida só o bastante para o nome ler bem */
-.loja__cab--tatuape { background-image: linear-gradient(180deg, rgba(8, 26, 43, .2) 0%, rgba(8, 26, 43, .45) 50%, rgba(8, 26, 43, .82) 100%), url("../img/lojas/tatuape.webp"); background-position: center 45%; }
 .loja__cab--alphaville { background-image: linear-gradient(180deg, rgba(8, 26, 43, .2) 0%, rgba(8, 26, 43, .45) 50%, rgba(8, 26, 43, .82) 100%), url("../img/lojas/alphaville.webp"); background-position: center 40%; }
 .loja__cab h3, .loja__regiao { text-shadow: 0 2px 14px rgba(0, 0, 0, .45); }
 @media (min-width: 60rem) { .loja__cab { min-height: 15rem; } }
@@ -809,6 +807,109 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .loja__email a { display: inline-block; padding: .4rem 0; }
 .loja__acoes { margin-top: auto; padding: 1.25rem 0 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .loja__email { margin-bottom: .5rem; }
+
+/* um cartão largo: foto e dados à esquerda, mapa à direita */
+.loja--larga { margin-top: 2.25rem; display: grid; }
+.loja--larga > * { margin: 0 !important; }
+.loja__info { display: flex; flex-direction: column; }
+.loja__dados { padding: 0 1.5rem; display: flex; flex-direction: column; flex: 1; }
+.loja__mapa { display: flex; flex-direction: column; gap: .9rem; padding: 0 1rem 1rem; }
+.mapa {
+  position: relative; flex: 1; min-height: 17rem; border-radius: 14px; overflow: hidden;
+  background: var(--louca-2); box-shadow: inset 0 0 0 1px rgba(15, 53, 83, .1);
+}
+.mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mapa__botoes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.mapa__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; padding: .6rem .9rem;
+  border-radius: 999px; font-weight: 700; font-size: .9375rem; text-decoration: none; text-align: center; line-height: 1.15;
+  transition: transform .3s var(--mola), box-shadow .3s var(--mola), background-color .2s;
+}
+.mapa__btn:hover { transform: translateY(-1px); }
+@media (max-width: 29.99rem) { .mapa__pre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+.mapa__btn--google { color: var(--marinho); background: var(--branco); box-shadow: inset 0 0 0 1.5px rgba(15, 53, 83, .18), 0 6px 16px -10px rgba(15, 53, 83, .4); }
+.mapa__btn--google svg { color: #1A73E8; }
+.mapa__btn--google:hover { box-shadow: inset 0 0 0 1.5px rgba(15, 53, 83, .35), 0 10px 22px -12px rgba(15, 53, 83, .5); }
+.mapa__btn--waze { color: #0B1F33; background: #33CCFF; box-shadow: 0 6px 16px -10px rgba(0, 120, 170, .7); }
+.mapa__btn--waze:hover { background: #4FD5FF; }
+@media (min-width: 48rem) {
+  .loja--larga { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .loja__mapa { padding: 1rem 1rem 1rem 0; }
+  .mapa { min-height: 22rem; }
+}
+
+/* caminho de drone: tela de vídeo e os 4 trechos como uma rota */
+.caminho {
+  position: relative; margin-top: 1.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--raio-g); color: var(--branco);
+  background: radial-gradient(60% 80% at 90% 0%, rgba(70, 130, 185, .3), transparent 70%), linear-gradient(160deg, var(--noite-2), var(--noite));
+  box-shadow: 0 30px 60px -36px rgba(8, 26, 43, .8);
+  overflow: hidden;
+}
+.caminho::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: var(--grao); opacity: .06; mix-blend-mode: overlay; }
+.caminho__cab .olho { color: var(--latao-claro); }
+.caminho__cab h3 { margin-top: .5rem; font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.4rem); font-stretch: 112%; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.caminho__sub { margin-top: .6rem; max-width: 38rem; color: var(--claro); }
+.caminho__corpo { position: relative; z-index: 1; margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+.caminho__tela {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(8, 26, 43, .35), rgba(8, 26, 43, .85)), url("../img/lojas/alphaville.webp") center / cover;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+.caminho__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.caminho__espera { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .9rem; padding: 1.25rem; text-align: center; }
+.caminho__drone {
+  display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; color: var(--latao-claro);
+  background: rgba(8, 26, 43, .55); box-shadow: inset 0 0 0 1px rgba(230, 207, 154, .35);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.caminho__aviso { max-width: 26rem; font-size: .9375rem; color: var(--claro); }
+.caminho__aviso strong { display: block; color: var(--branco); font-size: 1.0625rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .caminho__drone svg { animation: drone-paira 3.2s ease-in-out infinite; }
+  @keyframes drone-paira { 50% { transform: translateY(-5px) rotate(-3deg); } }
+}
+.caminho__legenda {
+  position: absolute; left: .75rem; bottom: .75rem; max-width: calc(100% - 1.5rem); padding: .4rem .75rem; border-radius: 999px;
+  font-size: .875rem; font-weight: 650; background: rgba(8, 26, 43, .6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.caminho__legenda:empty { display: none; }
+.caminho__tudo {
+  position: absolute; right: .75rem; top: .75rem; min-height: 2.5rem; padding: .45rem 1rem; border: 0; border-radius: 999px;
+  font-weight: 700; font-size: .875rem; color: var(--marinho); background: var(--latao-claro); cursor: pointer;
+}
+/* a rota: bolinhas ligadas por uma linha tracejada */
+.caminho__trechos { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; counter-reset: t; }
+.trecho {
+  position: relative; width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .9rem;
+  padding: .75rem .9rem; border: 0; border-radius: 12px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  transition: background-color .25s, box-shadow .25s;
+}
+.trecho:hover { background: rgba(255, 255, 255, .08); }
+.trecho:focus-visible { outline: 2px solid var(--latao-claro); outline-offset: 2px; }
+.trecho[aria-current="true"] { background: rgba(230, 207, 154, .12); box-shadow: inset 0 0 0 1px rgba(230, 207, 154, .5); }
+.trecho__n {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  font-weight: 800; color: var(--latao-claro); background: var(--noite); box-shadow: inset 0 0 0 1.5px rgba(230, 207, 154, .6);
+}
+.trecho[aria-current="true"] .trecho__n, .trecho--visto .trecho__n { color: var(--noite); background: var(--latao-claro); }
+li:last-child .trecho__n::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px dashed rgba(230, 207, 154, .5); }
+.caminho__trechos li { position: relative; }
+.caminho__trechos li:not(:last-child)::after { /* linha da rota até o próximo trecho */
+  content: ""; position: absolute; left: calc(.9rem + 1.125rem - 1px); top: calc(50% + 1.125rem); height: calc(100% - 2.25rem + .5rem);
+  border-left: 2px dashed rgba(230, 207, 154, .35); pointer-events: none;
+}
+.trecho__txt { display: grid; gap: .1rem; min-width: 0; }
+.trecho__txt b { font-weight: 700; }
+.trecho__txt small { font-size: .8125rem; color: var(--claro); }
+.trecho__barra { grid-column: 1 / -1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .1); overflow: hidden; display: none; }
+.trecho__barra i { display: block; height: 100%; width: 100%; background: var(--latao-claro); transform-origin: left; transform: scaleX(var(--feito, 0)); }
+.caminho--videos .trecho__barra { display: block; }
+.caminho--videos .caminho__espera { display: none; }
+@media (min-width: 60rem) {
+  .caminho__corpo { grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); align-items: stretch; }
+  .caminho__trechos { align-content: space-between; }
+}
 
 /* =========================================================
    Rodapé
@@ -827,6 +928,8 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .rodape a { color: var(--claro); text-decoration: none; display: inline-block; padding: .3rem 0; }
 .rodape a:hover { color: var(--branco); text-decoration: underline; text-underline-offset: .2em; }
 .rodape__final { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: 1.25rem; font-size: var(--fs-pequeno); color: #9DB0BF; }
+.rodape__adm { margin-left: .75rem; color: inherit; opacity: .75; }
+.rodape__adm:hover { opacity: 1; }
 
 /* =========================================================
    Escolha da loja
@@ -874,7 +977,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: no-preference) {
   .js [data-revela] { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--mola), transform .9s var(--mola); }
   .js [data-revela].visivel { opacity: 1; transform: none; }
-  .js .lojas__grade [data-revela]:nth-child(2), .js .portas [data-revela]:nth-child(2) { transition-delay: .12s; }
+  .js .portas [data-revela]:nth-child(2) { transition-delay: .12s; }
 }
 
 /* anel que segue o cursor */
@@ -925,7 +1028,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .mini img { grid-row: auto; width: 4rem; height: 4rem; }
   .btn--mini { grid-column: 3; grid-row: 1; }
   .mini > div { grid-column: 2; }
-  .lojas__grade { grid-template-columns: 1fr 1fr; }
   .rodape__in { grid-template-columns: repeat(3, 1fr); }
   .empresas { padding: 2.5rem; }
 }
@@ -1196,7 +1298,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .js .deslizar > [data-revela] { opacity: 1; transform: none; }
   .portas.deslizar { max-width: none; margin-inline: 0; padding-top: var(--ritmo); }
   .porta { min-height: 19rem; }
-  .lojas__grade.deslizar { align-items: stretch; }
 
   /* passos em cartões lado a lado: número em cima, sem o trilho */
   .passos.deslizar { grid-auto-columns: 72%; }

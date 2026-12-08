@@ -1,54 +1,17 @@
-// Decatec: escolha de loja (WhatsApp/telefone), abas de problema e lista de peças.
+// Decatec: WhatsApp/telefone da loja, abas de problema e lista de peças.
 (() => {
-  const LOJAS = {
-    tatuape:    { zap: '5511987920607', zapTxt: '(11) 98792-0607', tel: '+551129418492', telTxt: '(11) 2941-8492' },
-    alphaville: { zap: '5511964078794', zapTxt: '(11) 96407-8794', tel: '+551141958226', telTxt: '(11) 4195-8226' },
-  };
+  // Uma loja só: Alphaville. WhatsApp e ligação vão direto, sem perguntar.
+  const LOJA = { zap: '5511964078794', tel: '+551141958226' };
   const MSG_PADRAO = 'Olá! Vim pelo site e preciso de ajuda com uma peça ou conserto Deca/Hydra.';
-  // Pedido de peça vai direto para esta loja, sem perguntar qual (peça é enviada para todo o Brasil).
-  const LOJA_PECAS = 'tatuape';
 
   // Medição (Vercel Web Analytics). Sem cookies. Eventos personalizados só contam no plano Pro.
   const medir = (nome, dados) => { try { window.va && window.va('event', { name: nome, data: dados }); } catch (_) {} };
-  const lojaDoNumero = (txt) => Object.keys(LOJAS).find((k) => txt.includes(LOJAS[k].zap) || txt.includes(LOJAS[k].tel.slice(1))) || 'outra';
-  let origemAtual = 'pagina';
 
-  // pedido de peça: abre o WhatsApp da loja de peças, com a mensagem pronta
-  function zapPecas(msg, origem) {
-    medir('WhatsApp', { origem, loja: LOJA_PECAS });
-    window.open('https://wa.me/' + LOJAS[LOJA_PECAS].zap + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  function zap(msg, origem) {
+    medir('WhatsApp', { origem });
+    window.open('https://wa.me/' + LOJA.zap + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   }
-  window.decatecZapPecas = zapPecas; // usado pelo carrinho
-
-  const dlg = document.getElementById('escolha');
-  const titulo = document.getElementById('escolha-titulo');
-  const pecaTxt = document.getElementById('escolha-peca');
-  const opcoes = dlg.querySelectorAll('.escolha__loja');
-
-  function abrir(modo, msg, peca) {
-    const tel = modo === 'tel';
-    dlg.classList.toggle('escolha--tel', tel);
-    titulo.textContent = tel ? 'Para qual loja quer ligar?' : 'Qual loja fica melhor para você?';
-    pecaTxt.hidden = !peca;
-    if (peca) pecaTxt.textContent = 'Peça: ' + peca;
-    opcoes.forEach((a) => {
-      const l = LOJAS[a.dataset.loja];
-      if (tel) {
-        a.href = 'tel:' + l.tel;
-        a.removeAttribute('target');
-        a.querySelector('em').textContent = l.telTxt;
-        a.querySelector('.escolha__aviso').textContent = '';
-      } else {
-        a.href = 'https://wa.me/' + l.zap + '?text=' + encodeURIComponent(msg);
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.querySelector('em').textContent = 'WhatsApp';
-        a.querySelector('.escolha__aviso').textContent = ' (abre em nova aba)';
-      }
-    });
-    if (typeof dlg.showModal === 'function') dlg.showModal();
-    else window.location.href = opcoes[0].href; // navegador muito antigo: vai direto
-  }
+  window.decatecZapPecas = zap; // usado pelo carrinho
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-contato]');
@@ -56,26 +19,17 @@
     e.preventDefault();
     const peca = b.dataset.peca;
     const msg = b.dataset.msg || (peca ? `Olá! Vim pelo site e quero comprar esta peça: ${peca}.` : MSG_PADRAO);
-    origemAtual = b.dataset.origem || (peca ? 'peca' : 'pagina');
-    if (b.dataset.contato === 'zap' && (peca || b.hasAttribute('data-direto'))) {
-      // pedido de peça: abre o WhatsApp direto, sem escolher loja
-      zapPecas(msg, origemAtual);
-      return;
-    }
-    abrir(b.dataset.contato, msg, peca);
+    const origem = b.dataset.origem || (peca ? 'peca' : 'pagina');
+    if (b.dataset.contato === 'tel') { medir('Ligar', { origem }); window.location.href = 'tel:' + LOJA.tel; return; }
+    zap(msg, origem);
   });
 
-  opcoes.forEach((a) => a.addEventListener('click', () => setTimeout(() => dlg.close(), 150)));
-
-  // conta cliques que de fato abrem WhatsApp ou ligação
+  // conta cliques em links diretos de WhatsApp ou ligação
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="https://wa.me/"], a[href^="tel:"]');
     if (!a) return;
-    const zap = a.href.startsWith('https://wa.me/');
-    const origem = a.closest('#escolha') ? origemAtual : (a.closest('section')?.id || 'pagina');
-    medir(zap ? 'WhatsApp' : 'Ligar', { origem, loja: lojaDoNumero(a.href) });
+    medir(a.href.startsWith('https://wa.me/') ? 'WhatsApp' : 'Ligar', { origem: a.closest('section')?.id || 'pagina' });
   });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // clique fora fecha
 
   // ---- qual é o problema: abas (setas trocam, Home/End vão às pontas) ----
   const abas = [...document.querySelectorAll('.sintomas__aba')];
