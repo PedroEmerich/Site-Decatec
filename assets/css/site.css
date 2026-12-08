@@ -184,7 +184,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .topo__nav { align-items: center; }
 
 /* =========================================================
-   Abertura: torneira 3D com água sobre uma cozinha desfocada
+   Abertura: vídeo da torneira sobre uma cozinha desfocada
    ========================================================= */
 .abertura {
   position: relative; overflow: clip; color: var(--branco); isolation: isolate;
@@ -207,9 +207,9 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 /* vídeo da torneira: recorte sem a pia cheia de coisas, bordas que somem no fundo da página */
 .torneira {
-  position: absolute; right: 0; bottom: 0; height: 100%; aspect-ratio: 900 / 1020;
+  position: absolute; right: 0; bottom: 0; height: 100%; aspect-ratio: 900 / 1150;
   padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
-  /* bordas que somem: esquerda e baixo bem suaves, topo e direita curtos (a alavanca fica perto do topo) */
+  /* bordas que somem: esquerda e baixo bem suaves, topo e direita curtos */
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 66%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent 0, #000 26%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0, #000 9%, #000 66%, transparent 100%);
@@ -217,18 +217,20 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 }
 .torneira__v {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
-  opacity: 0; transition: opacity .22s linear;
+  opacity: 0;
   filter: brightness(.86) contrast(1.06) saturate(.9);   /* casa com a luz da cozinha do fundo */
 }
+/* o vídeo da vez fica por cima e opaco; o de baixo só some depois (nunca escurece no meio) */
 .torneira__v--ativo { opacity: 1; }
+.torneira__v--suave { transition: opacity .32s linear; }
 /* um véu azul por cima junta o vídeo ao fundo da página */
 .torneira::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(ellipse 75% 70% at 55% 40%, rgba(8, 26, 43, 0) 45%, rgba(8, 26, 43, .5) 100%),
     linear-gradient(180deg, rgba(8, 26, 43, 0) 55%, rgba(8, 26, 43, .55));
 }
 .torneira__dica {
-  position: absolute; left: 50%; bottom: 12%; z-index: 1; transform: translate(-50%, 6px);
+  position: absolute; left: 50%; bottom: 12%; z-index: 4; transform: translate(-50%, 6px);
   padding: .45rem .9rem; border-radius: 999px; white-space: nowrap;
   font-size: .8125rem; font-weight: 650; color: var(--branco);
   background: rgba(8, 26, 43, .55); border: 1px solid rgba(255, 255, 255, .2);
@@ -953,7 +955,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   /* abertura: entra embaixo do topo de vidro */
   .abertura { margin-top: calc(var(--topo-h) * -1); min-height: 100svh; align-items: center; }
   .abertura__in { padding-top: calc(var(--topo-h) + 2rem); }
-  .torneira { right: max(1vw, calc((100vw - 90rem) / 2 + 1vw)); bottom: 0; height: min(80%, 52rem); }
+  .torneira { right: max(1vw, calc((100vw - 90rem) / 2 + 1vw)); bottom: 0; height: min(88%, 57rem); }
 
   /* mande uma foto: texto à esquerda, peça à direita */
   .estudio--rolagem { height: 140svh; }
