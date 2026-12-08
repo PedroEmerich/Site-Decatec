@@ -34,6 +34,22 @@ async function iniciar() {
     return;
   }
   secao.classList.add('estudio--rolagem');
+
+  // "Mande uma foto" no menu: para no quadro com a peça toda aberta e os nomes à vista
+  // (fim do trecho preso da seção), não no topo dela.
+  const quadroAberto = () => secao.getBoundingClientRect().top + window.scrollY + secao.offsetHeight - window.innerHeight;
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href="#foto"], a[href="./#foto"]');
+    if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    window.scrollTo({ top: quadroAberto(), behavior: 'smooth' });
+    if (location.hash !== '#foto') history.pushState(null, '', '#foto');
+  });
+  if (location.hash === '#foto') {
+    const ir = () => window.scrollTo({ top: quadroAberto(), behavior: 'instant' });
+    requestAnimationFrame(ir);
+    window.addEventListener('load', () => requestAnimationFrame(ir), { once: true });
+  }
   const enquantoCarrega = () => aplicarEstado(progressoDaSecao());
   window.addEventListener('scroll', enquantoCarrega, { passive: true });
   // até o 3D carregar, mostra a foto da peça montada (igual ao primeiro quadro)
@@ -48,7 +64,7 @@ async function iniciar() {
   await new Promise((r) => {
     let feito = false;
     const ir = () => { if (!feito) { feito = true; io.disconnect(); r(); } };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) ir(); }, { rootMargin: '60% 0px' });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) ir(); }, { rootMargin: '60% 0px' });
     io.observe(secao);
     document.addEventListener('decatec:torneira-ligada', () => setTimeout(ir, 400), { once: true });
     setTimeout(ir, 4500);
