@@ -57,7 +57,7 @@
     <a class="topo__logo" href="./" aria-label="Decatec, Serviço Autorizado Deca e Hydra — página inicial">
       <img src="assets/img/logo-decatec.png" width="171" height="63" alt="Serviço Autorizado Deca e Hydra — selo Peças Originais Qualidade">
     </a>
-    <nav class="topo__nav" aria-label="Principal">
+    <nav class="topo__nav" id="menu-principal" aria-label="Principal">
       <a href="#problemas">Qual é o problema?</a>
       <a href="#pecas">Mais procuradas</a>
       <a href="#foto">Mande uma foto</a>
@@ -66,6 +66,7 @@
       <a href="#lojas">Lojas</a>
     </nav>
     <a class="topo__catalogo" href="catalogo.html">Catálogo de peças</a>
+    <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu-principal"><span class="sr">Abrir menu</span><i aria-hidden="true"></i></button>
   </div>
 </header>
 
@@ -93,7 +94,7 @@
   </section>
 
   <!-- Duas portas -->
-  <section class="portas" aria-label="O que você precisa?">
+  <section class="portas deslizar" aria-label="O que você precisa?">
     <a class="porta porta--peca" href="#pecas" data-revela>
       <span class="porta__num" aria-hidden="true">01</span>
       <h2>Comprar peça</h2>
@@ -366,7 +367,7 @@
         <h2 id="tecnico-titulo">Técnico na sua casa, com peça original</h2>
         <p class="cab__txt">Conserto, instalação e fim de vazamento em São Paulo e Alphaville, com garantia.</p>
       </div>
-      <ol class="passos" data-revela>
+      <ol class="passos deslizar" data-revela aria-label="Como funciona">
         <li><h3>Chame no WhatsApp</h3><p>Conte o problema ou mande uma foto. Se for só a peça, a gente já diz qual é.</p></li>
         <li><h3>A gente agenda</h3><p>Um técnico vai até você no dia combinado.</p></li>
         <li><h3>Problema resolvido</h3><p>Conserto com peça original e garantia.</p></li>
@@ -392,7 +393,7 @@
       <p class="olho">Onde estamos</p>
       <h2 id="lojas-titulo">Nossas lojas</h2>
     </div>
-    <div class="lojas__grade">
+    <div class="lojas__grade deslizar">
       <article class="loja" data-revela>
         <div class="loja__cab loja__cab--tatuape"><p class="loja__regiao">São Paulo · Zona leste</p><h3>Tatuapé</h3></div>
         <!-- HORÁRIO: preencher e tirar "hidden" quando o cliente confirmar -->

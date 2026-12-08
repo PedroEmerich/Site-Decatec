@@ -137,7 +137,7 @@
 
 /* ---------- barra de ferramentas ---------- */
 .barra-cat {
-  position: sticky; top: .75rem; z-index: 5;
+  position: sticky; top: calc(var(--topo-h) + .75rem); z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem;
   padding: .6rem .7rem .6rem 1rem; border-radius: 18px;
 }
@@ -275,7 +275,7 @@
   }
   .filtro-painel__ver { width: 100%; min-height: 3rem; }
   .filtro-fundo { position: fixed; inset: 0; z-index: 65; background: rgba(8, 25, 42, .42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-  .barra-cat { top: .5rem; }
+  .barra-cat { top: calc(var(--topo-h) + .5rem); }
   .barra-cat__ordem label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .barra-cat__total { order: 3; flex-basis: 100%; padding-left: .25rem; }
   .barra-cat__ordem { flex: 1; }
