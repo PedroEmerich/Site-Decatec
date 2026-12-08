@@ -41,8 +41,18 @@ async function iniciar() {
   if (cartaz) cartaz.src = cartaz.src.replace('-aberto.webp', '.webp');
   aplicarEstado(progressoDaSecao());
 
-  // carrega o 3D depois que a página já apareceu
+  // carrega o 3D depois que a página já apareceu e a água da abertura já está caindo
+  // (assim a montagem do 3D não disputa com a troca de vídeo da torneira).
+  // Se a pessoa rolar até perto da seção antes disso, carrega na hora.
   if (document.readyState !== 'complete') await new Promise((r) => window.addEventListener('load', r, { once: true }));
+  await new Promise((r) => {
+    let feito = false;
+    const ir = () => { if (!feito) { feito = true; io.disconnect(); r(); } };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) ir(); }, { rootMargin: '60% 0px' });
+    io.observe(secao);
+    document.addEventListener('decatec:torneira-ligada', () => setTimeout(ir, 400), { once: true });
+    setTimeout(ir, 4500);
+  });
   const { iniciarPeca3D } = await import('./peca3d.js');
   const peca = iniciarPeca3D({
     canvas: palco.querySelector('canvas'),
