@@ -1071,3 +1071,131 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* ritmo entre as partes: a seção escura do meio respira, e a última não cola no rodapé */
 .estudio { margin-top: var(--ritmo); }
 .lojas { padding-bottom: var(--ritmo); }
+
+/* =========================================================
+   Celular e tablet: menu de botão, faixas que deslizam, títulos no centro
+   ========================================================= */
+.topo__menu { display: none; }
+.pontos { display: none; }
+@media (max-width: 59.99rem) {
+  :root { --topo-h: 4.25rem; }
+  html { scroll-padding-top: calc(var(--topo-h) + .75rem); }
+
+  /* topo fixo e baixo: logo, catálogo e o botão do menu */
+  .js .topo { position: sticky; top: 0; height: var(--topo-h); background: rgba(8, 26, 43, .96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .js .topo__in { height: 100%; padding-top: 0; grid-template-columns: auto 1fr auto; gap: .75rem; }
+  .js .topo__logo img { width: 8.25rem; }
+  .js .topo__catalogo { grid-column: 2; font-size: .8125rem; padding: .5rem .9rem; }
+  .js .topo__menu {
+    display: grid; place-items: center; grid-row: 1; grid-column: 3;
+    width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 12px; cursor: pointer;
+    color: var(--branco); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16);
+  }
+  .topo__menu i, .topo__menu i::before, .topo__menu i::after {
+    display: block; width: 1.15rem; height: 2px; border-radius: 2px; background: currentColor;
+    transition: transform .3s var(--mola), opacity .2s;
+  }
+  .topo__menu i { position: relative; }
+  .topo__menu i::before, .topo__menu i::after { content: ""; position: absolute; left: 0; }
+  .topo__menu i::before { top: -6px; }
+  .topo__menu i::after { top: 6px; }
+  .topo--aberto .topo__menu i { background: transparent; }
+  .topo--aberto .topo__menu i::before { transform: translateY(6px) rotate(45deg); }
+  .topo--aberto .topo__menu i::after { transform: translateY(-6px) rotate(-45deg); }
+
+  /* o menu abre como uma folha embaixo do topo */
+  .js .topo__nav {
+    position: absolute; top: 100%; left: 0; right: 0; margin: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; overflow: visible;
+    padding: 1rem var(--lateral) 1.5rem; font-size: 1rem;
+    background: var(--noite); border-bottom: 1px solid rgba(255, 255, 255, .1);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7);
+    visibility: hidden; opacity: 0; transform: translateY(-.5rem);
+    transition: opacity .25s ease, transform .3s var(--mola), visibility 0s .3s;
+  }
+  .js .topo--aberto .topo__nav { visibility: visible; opacity: 1; transform: none; transition: opacity .25s ease, transform .3s var(--mola), visibility 0s; }
+  .js .topo__nav a {
+    display: flex; align-items: flex-end; min-height: 4.75rem; padding: 2rem .9rem .8rem; white-space: normal; line-height: 1.2;
+    font-weight: 650; color: var(--branco); border: 0; border-radius: 14px;
+    background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+    counter-increment: menu; position: relative;
+  }
+  .js .topo__nav { counter-reset: menu; }
+  .js .topo__nav a::before {
+    content: "0" counter(menu); position: absolute; top: .65rem; left: .9rem;
+    font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--latao-claro);
+  }
+  .js .topo__nav a:hover, .js .topo__nav a:active { background: rgba(255, 255, 255, .1); }
+
+  /* abertura: texto no centro, números juntos no meio */
+  .abertura__in { text-align: center; }
+  .abertura h1 { margin-inline: auto; }
+  .abertura__sub { margin-inline: auto; }
+  .abertura__provas { margin-inline: auto; }
+
+  /* títulos de seção no centro */
+  .cab { text-align: center; }
+  .cab .olho { justify-content: center; }
+  .cab .olho::after { content: ""; width: 1.75rem; height: 1.5px; background: currentColor; }
+  .cab h2, .cab__txt { margin-inline: auto; }
+  .pecas__cab { justify-items: center; }
+
+  /* empresas: tudo no centro */
+  .empresas { text-align: center; justify-items: center; }
+  .empresas .olho { justify-content: center; }
+  .empresas .olho::after { content: ""; width: 1.75rem; height: 1.5px; background: currentColor; }
+  .empresas h3, .empresas p:not(.olho) { margin-inline: auto; }
+  .empresas__tipos { justify-content: center; }
+  .empresas .btn { justify-self: center; }
+
+  /* mande uma foto: texto no centro */
+  .estudio__texto { justify-items: center; text-align: center; }
+  .estudio__texto .olho::after { content: ""; width: 1.75rem; height: 1.5px; background: currentColor; }
+  .estudio__sub { margin-inline: auto; }
+  .pecas__pe { text-align: center; }
+
+  /* rodapé: marca no centro, colunas lado a lado */
+  .rodape__marca { text-align: center; }
+  .rodape__marca p { margin-inline: auto; }
+  .rodape__final { text-align: center; }
+}
+
+/* faixas que deslizam para o lado (portas, passos, lojas) */
+@media (max-width: 39.99rem) {
+  .deslizar {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 84%; grid-template-columns: none; gap: .85rem;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin-inline: calc(var(--lateral) * -1); padding-inline: var(--lateral); scroll-padding-inline: var(--lateral);
+    padding-bottom: .5rem; scrollbar-width: none;
+  }
+  .deslizar::-webkit-scrollbar { display: none; }
+  .deslizar > * { scroll-snap-align: start; }
+  .js .deslizar > [data-revela] { opacity: 1; transform: none; }
+  .portas.deslizar { max-width: none; margin-inline: 0; padding-top: var(--ritmo); }
+  .porta { min-height: 19rem; }
+  .lojas__grade.deslizar { align-items: stretch; }
+
+  /* passos em cartões lado a lado: número em cima, sem o trilho */
+  .passos.deslizar { grid-auto-columns: 72%; }
+  .passos.deslizar li { margin: 0; padding: 1.25rem; min-height: 11.5rem; }
+  .passos.deslizar li::before { position: static; margin-bottom: 1rem; }
+  .passos.deslizar li::after { display: none; }
+
+  /* bolinhas: mostram em qual cartão está e levam a ele */
+  .pontos { display: flex; justify-content: center; gap: .5rem; margin-top: .9rem; }
+  .pontos button {
+    width: 1.75rem; height: 1.75rem; padding: 0; border: 0; background: none; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .pontos button::before {
+    content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: var(--cromo);
+    transition: width .3s var(--mola), background-color .3s;
+  }
+  .pontos button[aria-current="true"]::before { width: 1.5rem; background: var(--marinho); }
+  .pontos--claro button::before { background: rgba(255, 255, 255, .3); }
+  .pontos--claro button[aria-current="true"]::before { background: var(--latao-claro); }
+}
+@media (max-width: 39.99rem) {
+  /* rodapé: Peças à esquerda; Decatec e Ajuda empilhadas à direita */
+  .rodape__in > nav:nth-of-type(1) { grid-row: span 2; }
+}
