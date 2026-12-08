@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Área administrativa — Decatec</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#081A2B">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="adm">
+<a class="skip" href="#adm-conteudo">Pular para o conteúdo</a>
+
+<header class="adm-topo">
+  <a class="adm-topo__logo" href="./" aria-label="Ir para o site">
+    <img src="assets/img/logo-decatec.png" width="171" height="63" alt="Decatec">
+  </a>
+  <p class="adm-topo__titulo">Área administrativa</p>
+  <span class="adm-modo" id="adm-modo" hidden>Demonstração</span>
+  <div class="adm-topo__conta" id="adm-conta" hidden>
+    <span class="adm-topo__email" id="adm-email"></span>
+    <button class="adm-btn adm-btn--fantasma" type="button" id="adm-sair">Sair</button>
+  </div>
+</header>
+
+<main id="adm-conteudo" class="adm-main">
+  <p class="adm-aviso-demo" id="adm-aviso-demo" hidden>
+    <strong>Modo demonstração.</strong> O banco ainda não foi ligado, então tudo o que você fizer aqui fica salvo só neste navegador.
+    O catálogo deste navegador mostra as mudanças; os clientes ainda veem o catálogo de sempre.
+  </p>
+
+  <!-- entrar -->
+  <section class="adm-login" id="tela-login" hidden aria-labelledby="login-titulo">
+    <form class="adm-cartao adm-login__form" id="form-login" novalidate>
+      <h1 id="login-titulo">Entrar</h1>
+      <p class="adm-login__sub">Acesso da loja para cadastrar e editar peças.</p>
+      <label class="adm-campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="adm-campo"><span>Senha</span>
+        <span class="adm-senha"><input type="password" name="senha" autocomplete="current-password" required><button type="button" class="adm-senha__ver" aria-pressed="false">Mostrar</button></span>
+      </label>
+      <p class="adm-erro" id="login-erro" role="alert"></p>
+      <button class="adm-btn adm-btn--forte adm-login__entrar" type="submit">Entrar</button>
+      <p class="adm-dica" id="login-dica" hidden>Demonstração: qualquer e-mail e a senha <b>demo</b>.</p>
+    </form>
+  </section>
+
+  <!-- painel -->
+  <section class="adm-painel" id="tela-painel" hidden>
+    <div class="adm-abas" role="tablist" aria-label="Seções">
+      <button class="adm-aba" role="tab" id="tab-pecas" aria-controls="aba-pecas" aria-selected="true">Peças</button>
+      <button class="adm-aba" role="tab" id="tab-caminho" aria-controls="aba-caminho" aria-selected="false" tabindex="-1">Caminho de drone</button>
+    </div>
+
+    <div id="aba-pecas" role="tabpanel" aria-labelledby="tab-pecas">
+      <div class="adm-barra">
+        <label class="adm-busca"><span class="sr">Buscar peça</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="busca" placeholder="Buscar por nome ou código" autocomplete="off">
+        </label>
+        <div class="adm-filtro" role="group" aria-label="Mostrar">
+          <button type="button" data-filtro="todas" aria-pressed="true">Todas <b id="n-todas">0</b></button>
+          <button type="button" data-filtro="ativas" aria-pressed="false">Ativas <b id="n-ativas">0</b></button>
+          <button type="button" data-filtro="inativas" aria-pressed="false">Inativas <b id="n-inativas">0</b></button>
+        </div>
+        <button class="adm-btn adm-btn--forte" type="button" id="nova">+ Nova peça</button>
+      </div>
+      <p class="adm-carregando" id="carregando">Carregando peças…</p>
+      <ul class="adm-lista" id="lista" aria-label="Peças"></ul>
+      <p class="adm-vazio" id="vazio" hidden>Nenhuma peça encontrada.</p>
+    </div>
+
+    <div id="aba-caminho" role="tabpanel" aria-labelledby="tab-caminho" hidden>
+      <p class="adm-texto">Os 4 vídeos de drone que aparecem em "Nossa loja", na página inicial. Vídeo em MP4, de até 50 MB cada. A capa é opcional: é a imagem que aparece antes do vídeo tocar.</p>
+      <form id="form-caminho" class="adm-caminho">
+        <div class="adm-caminho__lista" id="caminho-lista"></div>
+        <div class="adm-pe"><button class="adm-btn adm-btn--forte" type="submit">Salvar caminho</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- editor de peça -->
+<dialog class="adm-editor" id="editor" aria-labelledby="ed-titulo">
+  <form id="form-peca" class="adm-editor__form" novalidate>
+    <div class="adm-editor__cab">
+      <h2 id="ed-titulo">Nova peça</h2>
+      <button class="adm-fechar" type="button" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <div class="adm-editor__corpo">
+      <div class="adm-grade2">
+        <label class="adm-campo adm-campo--largo"><span>Nome da peça *</span><input name="nome" required maxlength="200"></label>
+        <label class="adm-campo"><span>Código</span><input name="codigo" maxlength="40" inputmode="text"></label>
+        <label class="adm-campo"><span>Marca</span><select name="marca"><option>Deca</option><option>Hydra</option></select></label>
+        <label class="adm-campo"><span>Tipo</span><select name="tipo" id="ed-tipo"></select></label>
+        <label class="adm-campo adm-interruptor"><input type="checkbox" name="ativo" checked><span class="adm-interruptor__trilho" aria-hidden="true"></span><span>Ativa no catálogo</span></label>
+      </div>
+      <fieldset class="adm-grupo"><legend>Categorias</legend><div class="adm-chips" id="ed-cats"></div></fieldset>
+      <fieldset class="adm-grupo"><legend>Linha (válvula Hydra / caixa)</legend><div class="adm-chips" id="ed-linhas"></div></fieldset>
+      <fieldset class="adm-grupo"><legend>Bitola</legend><div class="adm-chips" id="ed-bitolas"></div></fieldset>
+      <label class="adm-campo"><span>Descrição</span><textarea name="desc" rows="3"></textarea></label>
+      <label class="adm-campo"><span>Informações extras</span><textarea name="info" rows="2"></textarea></label>
+
+      <fieldset class="adm-grupo">
+        <legend>Fotos</legend>
+        <p class="adm-dica">A primeira é a capa do cartão (troque com "Pôr como capa"). As fotos são reduzidas para no máximo 1200 px.</p>
+        <div class="adm-midias" id="ed-fotos"></div>
+        <label class="adm-btn adm-btn--linha adm-arquivo">+ Adicionar fotos<input type="file" id="ed-add-fotos" accept="image/*" multiple></label>
+      </fieldset>
+
+      <fieldset class="adm-grupo">
+        <legend>Vídeos da peça</legend>
+        <p class="adm-dica">Envie um MP4 (até 50 MB) ou cole um link do YouTube.</p>
+        <div class="adm-midias" id="ed-videos"></div>
+        <div class="adm-video-add">
+          <label class="adm-btn adm-btn--linha adm-arquivo">+ Enviar vídeo<input type="file" id="ed-add-video" accept="video/mp4,video/webm,video/quicktime"></label>
+          <label class="adm-campo adm-campo--linha"><span class="sr">Link do YouTube</span><input type="url" id="ed-youtube" placeholder="https://youtube.com/…"></label>
+          <button class="adm-btn adm-btn--linha" type="button" id="ed-add-youtube">Adicionar link</button>
+        </div>
+      </fieldset>
+      <p class="adm-erro" id="ed-erro" role="alert"></p>
+    </div>
+    <div class="adm-editor__pe">
+      <button class="adm-btn adm-btn--fantasma" type="button" data-fechar>Cancelar</button>
+      <button class="adm-btn adm-btn--forte" type="submit" id="ed-salvar">Salvar peça</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- confirmar exclusão -->
+<dialog class="adm-confirmar" id="confirmar" aria-labelledby="cf-titulo">
+  <form method="dialog">
+    <h2 id="cf-titulo">Excluir esta peça?</h2>
+    <p id="cf-texto"></p>
+    <p class="adm-dica">Isso não tem volta: a peça, as fotos e os vídeos enviados somem.</p>
+    <div class="adm-confirmar__acoes">
+      <button class="adm-btn adm-btn--fantasma" value="nao">Cancelar</button>
+      <button class="adm-btn adm-btn--perigo" value="sim">Excluir de vez</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="adm-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>

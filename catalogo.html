@@ -1496,7 +1496,7 @@
 <!-- Detalhe da peça -->
 <dialog class="peca-modal" id="peca-modal" aria-labelledby="pm-nome">
   <div class="peca-modal__in">
-    <div class="peca-modal__foto"><img id="pm-img" src="" alt="" width="520" height="520"></div>
+    <div class="peca-modal__midias"><div class="peca-modal__foto"><img id="pm-img" src="" alt="" width="520" height="520"></div><div class="pm-midia" id="pm-midia" hidden aria-label="Fotos e vídeos"></div></div>
     <div class="peca-modal__info">
       <p class="peca-modal__topo"><span class="card__marca" id="pm-marca"></span><span class="card__cod" id="pm-cod"></span></p>
       <h2 id="pm-nome"></h2>
@@ -1517,7 +1517,7 @@
   <div class="rodape__in">
     <div class="rodape__marca">
       <img src="assets/img/logo-decatec.png" width="171" height="63" loading="lazy" alt="Decatec, Serviço Autorizado Deca e Hydra">
-      <p>Peças originais e conserto Deca e Hydra há mais de 24 anos. Lojas no Tatuapé e em Alphaville.</p>
+      <p>Peças originais e conserto Deca e Hydra há mais de 24 anos. Loja em Alphaville, Barueri.</p>
     </div>
     <nav aria-label="Peças">
       <h2>Peças</h2>
@@ -1548,7 +1548,7 @@
         <li><a href="https://www.decatec.com.br/politica-de-privacidade.html">Privacidade</a></li>
       </ul>
     </nav>
-    <p class="rodape__final">© 2026 Decatec, Serviço Autorizado Deca e Hydra.</p>
+    <p class="rodape__final">© 2026 Decatec, Serviço Autorizado Deca e Hydra. <a class="rodape__adm" href="admin.html">Área da loja</a></p>
   </div>
 </footer>
 
@@ -1571,18 +1571,6 @@
   <span class="balao__dica" aria-hidden="true">Fale com a gente</span>
 </button>
 
-<!-- Escolha da loja -->
-<dialog class="escolha" id="escolha" aria-labelledby="escolha-titulo">
-  <form method="dialog">
-    <h2 id="escolha-titulo">Qual loja fica melhor para você?</h2>
-    <p class="escolha__peca" id="escolha-peca" hidden></p>
-    <div class="escolha__lojas">
-      <a class="escolha__loja" data-loja="tatuape" href="#"><strong>Tatuapé</strong><span>São Paulo, zona leste</span><em></em><span class="sr escolha__aviso"></span></a>
-      <a class="escolha__loja" data-loja="alphaville" href="#"><strong>Alphaville</strong><span>Barueri</span><em></em><span class="sr escolha__aviso"></span></a>
-    </div>
-    <button class="escolha__fechar" value="cancel">Fechar</button>
-  </form>
-</dialog>
 
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>

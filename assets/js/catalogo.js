@@ -1,8 +1,27 @@
 // Decatec — catálogo: busca, filtros com contagem, ordenar, grade/lista, "mostrar mais" e detalhe da peça.
 // Os cards já vêm no HTML (buscador e quem está sem JavaScript veem tudo); aqui só filtramos e ordenamos.
-(() => {
+(async () => {
   const grade = document.getElementById('grade');
   if (!grade) return;
+
+  // ---------- peças do banco (área administrativa), se houver; senão ficam os cards do HTML ----------
+  let doBanco = null;
+  try { doBanco = await (await import('./dados.js')).pecasPublicas(); } catch (_) {}
+  if (doBanco) {
+    const e = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const SVG_CARRINHO = (grade.querySelector('.card__carrinho svg') || {}).outerHTML || '';
+    grade.innerHTML = doBanco.map((p) => {
+      const curto = p.nome + (p.codigo && !p.nome.includes(p.codigo) ? ` — código ${p.codigo}` : '');
+      const sub = [p.tipo, p.bitolas.join(', ')].filter(Boolean).join(' · ');
+      return `<li class="card" id="p-${e(p.id)}" data-id="${e(p.id)}" data-marca="${e(p.marca.toLowerCase())}" data-cats="${e(p.cats.join(' '))}" data-linhas="${e(p.linhas.join(' '))}" data-tipo="${e(p.tipo)}" data-bitolas="${e(p.bitolas.join('|'))}" data-rel="${+p.rel || 999}">
+        <div class="card__foto">${p.img ? `<img src="${e(p.img)}" width="520" height="520" loading="lazy" decoding="async" alt="">` : '<span class="card__semfoto" aria-hidden="true">sem foto</span>'}</div>
+        <p class="card__topo"><span class="card__marca">${e(p.marca)}</span>${p.codigo ? `<span class="card__cod"><span class="sr">código </span>${e(p.codigo)}</span>` : ''}</p>
+        <h3><button class="card__abrir" type="button" aria-haspopup="dialog">${e(p.nome)}</button></h3>
+        <p class="card__spec">${e(sub)}</p>
+        <div class="card__acoes"><button class="btn btn--card" type="button" data-contato="zap" data-origem="catalogo" data-peca="${e(curto)}">Comprar<span class="sr"> ${e(p.nome)}</span></button><button class="card__carrinho" type="button" data-carrinho aria-label="Pôr no carrinho: ${e(p.nome)}" title="Pôr no carrinho">${SVG_CARRINHO}</button></div>
+      </li>`;
+    }).join('');
+  }
   const POR_VEZ = 24;
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const medir = (nome, dados) => { try { window.va && window.va('event', { name: nome, data: dados }); } catch (_) {} };
@@ -29,6 +48,7 @@
   let nomesCat = {}, nomesLinha = {};
   fetch('assets/data/catalogo.json').then((r) => r.json()).then((d) => {
     d.pecas.forEach((p) => { extra[p.id] = p; });
+    if (doBanco) doBanco.forEach((p) => { extra[p.id] = p; });
     d.meta.categorias.forEach(([id, nome]) => { nomesCat[id] = nome; });
     d.meta.linhas.forEach(([id, nome]) => { nomesLinha[id] = nome; });
     // a busca também acha palavras da descrição
@@ -278,6 +298,7 @@
     const x = extra[p.id] || {};
     const img = p.li.querySelector('.card__foto img');
     pm('pm-img').src = img ? img.src : ''; pm('pm-img').hidden = !img;
+    galeria(x, img ? img.src : '');
     pm('pm-nome').textContent = p.nome;
     pm('pm-marca').textContent = p.marca[0] === 'hydra' ? 'Hydra' : 'Deca';
     pm('pm-cod').textContent = p.codigo ? 'cód. ' + p.codigo : '';
@@ -294,6 +315,49 @@
     modal.showModal();
     medir('Detalhe da peça', { codigo: p.codigo || p.id });
   }
+  // fotos extras e vídeos da peça (cadastrados na área administrativa)
+  const ytId = (u) => (u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+  function mostrarMidia(m) {
+    const foto = pm('pm-img'), caixa = foto.parentNode;
+    caixa.querySelectorAll('.pm-video').forEach((v) => v.remove());
+    foto.hidden = m.tipo !== 'foto';
+    if (m.tipo === 'foto') { foto.src = m.url; return; }
+    let el;
+    if (ytId(m.url)) {
+      el = document.createElement('iframe');
+      el.src = 'https://www.youtube-nocookie.com/embed/' + ytId(m.url) + '?autoplay=1&rel=0';
+      el.title = 'Vídeo da peça'; el.allow = 'autoplay; encrypted-media; picture-in-picture'; el.allowFullscreen = true;
+    } else {
+      el = document.createElement('video');
+      el.src = m.url; el.controls = true; el.autoplay = true; el.playsInline = true;
+    }
+    el.className = 'pm-video';
+    caixa.appendChild(el);
+  }
+  function galeria(x, capa) {
+    const faixa = pm('pm-midia');
+    const itens = [...new Set([capa, ...(x.fotos || [])].filter(Boolean))].map((url) => ({ tipo: 'foto', url }))
+      .concat((x.videos || []).map((url) => ({ tipo: 'video', url })));
+    faixa.innerHTML = '';
+    pm('pm-img').parentNode.querySelectorAll('.pm-video').forEach((v) => v.remove());
+    faixa.hidden = itens.length < 2;
+    itens.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pm-midia__item' + (m.tipo === 'video' ? ' pm-midia__item--video' : '');
+      b.setAttribute('aria-label', m.tipo === 'video' ? `Ver vídeo ${i + 1}` : `Ver foto ${i + 1}`);
+      if (m.tipo === 'foto') b.innerHTML = `<img src="${m.url.replace(/"/g, '&quot;')}" alt="">`;
+      else b.innerHTML = '<span aria-hidden="true">▶</span>';
+      if (i === 0) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => {
+        faixa.querySelectorAll('button').forEach((o) => o.removeAttribute('aria-current'));
+        b.setAttribute('aria-current', 'true');
+        mostrarMidia(m);
+      });
+      faixa.appendChild(b);
+    });
+  }
+  modal.addEventListener('close', () => pm('pm-img').parentNode.querySelectorAll('.pm-video').forEach((v) => v.remove()));
+
   pm('pm-copiar').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(pecaAtual.codigo); pm('pm-copiar').textContent = 'Código copiado'; pm('pm-aviso').textContent = 'Código copiado.'; }
     catch (_) { pm('pm-aviso').textContent = 'Não deu para copiar. O código é ' + pecaAtual.codigo; }
