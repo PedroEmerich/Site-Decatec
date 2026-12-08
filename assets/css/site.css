@@ -906,11 +906,6 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .card:hover .card__foto::after { transform: scale(.85); opacity: .7; }
 }
 
-/* palco em pé: etiquetas para os lados */
-.palco--retrato .rotulo::after, .palco--retrato .rotulo--longe::after { top: 0; bottom: auto; left: 6px; width: 26px; height: 1px; background: linear-gradient(90deg, rgba(230, 207, 154, .9), rgba(230, 207, 154, .1)); }
-.palco--retrato .rotulo--cima::after { left: auto; right: 6px; background: linear-gradient(90deg, rgba(230, 207, 154, .1), rgba(230, 207, 154, .9)); }
-.palco--retrato .rotulo b, .palco--retrato .rotulo--longe b { top: 0; bottom: auto; left: 34px; right: auto; transform: translateY(-50%); }
-.palco--retrato .rotulo--cima b { left: auto; right: 34px; }
 @media (max-width: 39.99rem) { .rotulo b { font-size: .75rem; padding: .25rem .55rem; } }
 
 /* =========================================================

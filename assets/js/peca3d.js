@@ -279,7 +279,9 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
   cena.add(sombra);
 
   // ---------- estado ----------
-  let umaPorVez = false, angulo = 0.4;
+  // todas as etiquetas aparecem juntas (no celular também, mais perto da peça)
+  const umaPorVez = false;
+  let estreita = false, angulo = 0.4;
   let progresso = 0, progressoSuave = 0;
   const rolar = 0.6;   // ângulo fixo em torno do eixo (sem giro, para as etiquetas ficarem limpas)
   let visivel = true, rodando = false;
@@ -291,9 +293,9 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const retrato = w / h < 0.95;
-    umaPorVez = w < 640;
+    estreita = w < 640;
     // diagonal: esquerda embaixo, direita em cima. Em tela estreita, mais em pé para caber.
-    angulo = retrato ? 0.9 : umaPorVez ? 0.6 : 0.4;
+    angulo = retrato ? 0.9 : estreita ? 0.6 : 0.4;
     palco.classList.toggle('palco--retrato', retrato);
     camera.updateProjectionMatrix();
     pedir();
@@ -377,7 +379,7 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
     let dx = p1.x - p0.x, dy = p1.y - p0.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
     let nx = dy, ny = -dx; if (ny > 0) { nx = -nx; ny = -ny; }
     const limiteD = Math.min(r.width, window.innerWidth - r.left) - 8, limiteE = Math.max(8, -r.left + 8);
-    const base = umaPorVez ? 64 : 84, degrau = umaPorVez ? 0 : 52;
+    const base = estreita ? 52 : 84, degrau = estreita ? 38 : 52;
     const postas = [];
     rotulos.forEach((el, i) => {
       const b = el.lastElementChild;
@@ -389,6 +391,7 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
         bx = pontos[i].x + nx * lado * dist; by = pontos[i].y + ny * lado * dist;
         // não sai da tela
         bx = Math.min(Math.max(bx, limiteE + el._w / 2), limiteD - el._w / 2);
+        by = Math.min(Math.max(by, 4 + el._h / 2), r.height - 4 - el._h / 2);
         const bate = visivel && postas.some((q) => Math.abs(q.x - bx) < (q.w + el._w) / 2 + 6 && Math.abs(q.y - by) < (q.h + el._h) / 2 + 4);
         if (!bate) break;
         dist += 30;
@@ -410,7 +413,8 @@ export function iniciarPeca3D({ canvas, palco, rotulos, aoProgresso, reduzirMovi
 
   // ---------- entradas ----------
   new ResizeObserver(medir).observe(palco);
-  new IntersectionObserver(([en]) => { visivel = en.isIntersecting; pedir(); }).observe(palco);
+  // vale a última notícia do lote (a primeira pode ser velha e deixar a peça parada)
+  new IntersectionObserver((es) => { visivel = es[es.length - 1].isIntersecting; pedir(); }).observe(palco);
   medir();
 
   return {
